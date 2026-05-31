@@ -1,0 +1,15 @@
+{
+  "name": "dense_warehouse",
+  "map_size": 20.0,
+  "description": "A denser warehouse map with tighter shelf corridors and two service islands for stress-testing safety verification.",
+  "obstacles": [
+    {"name": "S1", "x1": 5.7, "y1": 1.8, "x2": 7.1, "y2": 8.6},
+    {"name": "S2", "x1": 8.8, "y1": 1.8, "x2": 10.2, "y2": 7.8},
+    {"name": "S3", "x1": 12.0, "y1": 1.8, "x2": 13.4, "y2": 8.6},
+    {"name": "S4", "x1": 5.7, "y1": 11.4, "x2": 7.1, "y2": 18.4},
+    {"name": "S5", "x1": 8.8, "y1": 12.0, "x2": 10.2, "y2": 18.4},
+    {"name": "S6", "x1": 12.0, "y1": 11.4, "x2": 13.4, "y2": 18.4},
+    {"name": "PACK", "x1": 9.0, "y1": 8.8, "x2": 11.2, "y2": 11.2},
+    {"name": "QC", "x1": 15.0, "y1": 9.0, "x2": 16.2, "y2": 10.6}
+  ]
+}

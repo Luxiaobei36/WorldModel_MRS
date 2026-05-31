@@ -1,0 +1,638 @@
+\documentclass[UTF8,10pt,a4paper,twoside]{ctexart}
+
+\usepackage[a4paper,top=1.45cm,bottom=1.65cm,left=1.55cm,right=1.55cm,headheight=14pt,headsep=0.35cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,multirow,tabularx,array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage[colorlinks=false,hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\setlength{\columnsep}{0.62cm}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\linespread{1.08}
+\captionsetup{font=small,labelsep=quad}
+\setlist{nosep,leftmargin=2em}
+\titleformat{\section}{\bfseries\zihao{4}}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\bfseries\zihao{-4}}{\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{0.75em}{0.35em}
+\titlespacing*{\subsection}{0pt}{0.55em}{0.25em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\thepage}
+\fancyhead[CE]{\small 计\quad 算\quad 机\quad 学\quad 报}
+\fancyhead[RE]{\small 2026 年}
+\fancyhead[LO]{\small ?期}
+\fancyhead[CO]{\small 面向物理约束的异构多机器人长程任务调度方法}
+\fancyhead[RO]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\keywords}[1]{\noindent\textbf{关键词}\quad #1}
+\newcommand{\enkeywords}[1]{\noindent\textbf{Key words}\quad #1}
+\newcommand{\methodname}{SPAL-MRS}
+\newcommand{\firstpageheader}{%
+  \noindent
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcr}
+    \small 第??卷\quad 第?期 & \small 计\quad 算\quad 机\quad 学\quad 报 & \small Vol. ??\quad No. ? \\
+    \small 2026 年 ? 月 & \small CHINESE JOURNAL OF COMPUTERS & \small ???. 2026
+  \end{tabular*}
+  \vspace{0.1em}\par
+  \hrule
+  \vspace{1.15em}
+}
+
+\begin{document}
+\thispagestyle{empty}
+\firstpageheader
+
+\begin{center}
+{\zihao{3}\bfseries 面向物理约束的异构多机器人长程任务调度方法\par}
+\vspace{0.55em}
+{\zihao{4} \mbox{}\par}
+\vspace{0.25em}
+{\zihao{-5} \mbox{}\par}
+\end{center}
+
+\vspace{0.45em}
+\noindent\textbf{摘\quad 要}\quad
+面向仓储等异构多机器人长程任务，大语言模型能够理解自然语言指令并生成奖励代码，但直接生成仍容易受到奖励稀疏、接口不一致以及语义目标与物理约束脱节的影响。本文构建一种面向语义--物理对齐的三层解耦调度框架 \methodname{}。语义感知层将自然语言任务转换为带时序依赖的有向无环图（DAG）；增强转换层采用受限奖励代码接口、静态安全检查和轻量世界模型短时域预测，在候选奖励进入训练前识别越界、碰撞、速度超限与低安全裕度风险；物理执行层使用轻量 MAPPO 完成连续控制，并将训练诊断整理为 Reflection 反馈。系统同时保留 OpenHarmony 端侧通信适配接口，用于任务下发、状态同步和执行反馈。本文在 $20\,\mathrm{m}\times20\,\mathrm{m}$ 二维生产仓库中验证了 3 台和 5 台异构机器人协作流程。四组轻量实例中，完整方法在 27 个 DAG 节点中成功完成 23 个，平均违规率为 0.0282；候选被硬拦截后，系统能够切换到安全恢复奖励并继续训练。结果表明，该框架能够把任务分解、奖励搜索、物理预检和策略执行连接为可追踪流程。
+
+\vspace{0.35em}
+\keywords{异构多机器人系统；大语言模型；世界模型；奖励函数生成；任务调度；OpenHarmony}
+
+\vspace{0.75em}
+\begin{center}
+{\large\bfseries Physics-Constrained Long-Horizon Task Scheduling for Heterogeneous Multi-Robot Systems\par}
+\vspace{0.35em}
+{\normalsize \mbox{}\par}
+\vspace{0.2em}
+{\small \mbox{}\par}
+\end{center}
+
+\vspace{0.25em}
+\noindent\textbf{Abstract}\quad
+Large language models can interpret natural-language instructions and generate reward code for robotic tasks. However, direct generation remains vulnerable to sparse rewards, invalid interfaces, and misalignment between semantic objectives and physical constraints in long-horizon heterogeneous multi-robot systems. This paper presents \methodname{}, a three-layer scheduling framework for semantic--physical alignment. The semantic layer transforms instructions into a directed acyclic graph (DAG) with temporal dependencies. The alignment layer combines a restricted reward-code interface, static safety checks, and short-horizon imagination using a lightweight world model to identify boundary violations, collisions, speed-limit violations, and insufficient safety margins before policy training. The execution layer uses lightweight MAPPO for continuous control and converts diagnostics into reflection feedback. An OpenHarmony-oriented communication adapter is retained for task delivery and state synchronization. In four lightweight warehouse cases with three or five heterogeneous robots, the complete method succeeds on 23 of 27 DAG nodes with an average violation rate of 0.0282. When a reward candidate is rejected by the verifier, the system switches to a conservative recovery reward and continues training.
+
+\vspace{0.35em}
+\enkeywords{heterogeneous multi-robot system; large language model; world model; reward generation; task scheduling}
+
+\twocolumn
+
+\section{引言}
+
+异构多机器人系统在仓储物流、园区巡检和应急协作等场景中，需要多个具备不同速度、质量和载荷能力的机器人共同完成连续任务。传统多机器人任务分配（Multi-Robot Task Allocation, MRTA）通常通过集中式优化、市场机制或启发式规划求解任务分配问题\cite{zitouni2020,mahato2023}。当任务链较长、地图约束复杂且机器人能力差异明显时，人工建模成本会快速增加；若进一步使用强化学习处理连续控制，奖励函数设计又成为影响策略学习质量的关键因素。
+
+近年来，大语言模型（Large Language Model, LLM）被用于机器人技能合成和奖励函数生成。Language to Rewards 将奖励作为连接语言指令与底层动作的中间接口\cite{yu2023language}；Text2Reward 根据自然语言目标生成可执行的稠密奖励代码\cite{xie2024text2reward}；Eureka 则利用代码大模型自动生成并迭代奖励函数\cite{ma2024eureka}。这些方法降低了人工编写奖励的门槛，但在异构多机器人长程任务中仍存在两个问题。
+
+第一，单一终点奖励难以反映中间步骤的时序约束。机器人需要先取货、再交接、随后质检并出库；只优化最终位置会导致中间步骤缺失，且训练早期可获得的有效反馈较少。第二，LLM 基于文本上下文生成代码，无法天然保证奖励逻辑满足地图边界、货架避障、速度上限和载荷限制。若候选代码未经筛选直接进入训练，可能造成无效试错，甚至为真实设备迁移带来风险。
+
+为此，本文构建 \methodname{} 三层框架，将高层任务理解、奖励候选校验与底层执行分离。本文的工作包括：
+\begin{enumerate}
+  \item 将自然语言长程任务表示为带依赖关系的 DAG，并通过子任务节点逐步提供局部目标；
+  \item 在训练前增加受限代码编译与轻量世界模型预检，对候选奖励进行 PASS、PASS-WARN 和 REJECT 分级；
+  \item 使用 MAPPO 风格执行器记录成功率、完成度、违规率和首次达到阈值步数，并将失败诊断反馈给下一轮奖励生成；
+  \item 明确算法层与 OpenHarmony 端侧通信层的边界，避免把仿真验证等同于真实机器人量化实验。
+\end{enumerate}
+
+\section{相关工作}
+
+\subsection{多机器人任务调度与强化学习}
+
+MRTA 研究关注任务与机器人之间的匹配、执行顺序以及资源约束。已有工作使用共识机制与启发式算法处理分布式任务分配\cite{zitouni2020,mahato2023}，也使用协调异构策略处理实时分配\cite{pal2025together}，或结合图神经网络与强化学习处理共享空间中的多机器人到达规划\cite{lai2025roboballet}。深度强化学习还被用于多机器人任务分配与调度\cite{yu2025bilevel,ma2024modular,dai2025heterogeneous}。对于连续控制问题，多智能体强化学习能够利用交互数据学习协同行为；例如 ROMA 使用涌现角色表示促进智能体在子任务上的分工\cite{wang2020roma}。在异构系统中，同一速度或载荷惩罚对不同机器人产生的影响并不一致，需要按设备规格归一化。
+
+\subsection{LLM 驱动的任务规划与奖励生成}
+
+LLM 能够把任务描述映射为结构化步骤，也能够利用代码生成能力构造奖励函数。TwoStep 将 LLM 子目标分解与经典规划器结合\cite{bai2024twostep}；REBEL 面向多人与多机器人团队的初始分配引入规则和经验增强\cite{gupte2024rebel}；Scale-Plan 则面向异构多机器人团队压缩动作图并进行可扩展规划\cite{gupta2026scaleplan}。在奖励设计方面，Eureka\cite{ma2024eureka}通过候选生成、环境执行与反馈迭代改进奖励设计；LGR2 使用语言引导的奖励重标记加速层级强化学习\cite{singh2024lgr2}；Auto MC-Reward\cite{li2024automc}和 CARD\cite{sun2025card}进一步展示了代码校验、轨迹分析或动态反馈在奖励迭代中的作用。对于长程任务，仅生成一个全局奖励仍不足以表达“取货后才能交接”等约束。本文因此先生成 DAG，再围绕局部节点构造奖励候选。与允许任意 Python 代码不同，本文进一步约束函数签名、可访问对象属性和可用内置函数，降低接口错误与代码执行风险。
+
+\subsection{世界模型与安全预检}
+
+世界模型通过学习或近似环境状态转移，使智能体能够在内部模型中预测未来状态。完整世界模型可用于策略学习与规划；本文采用更轻量的定位：它不是替代物理仿真器，而是训练前奖励候选筛选器。该设计保留已知运动学先验，同时用小型神经网络修正预测结果，并在短时域轨迹中检查硬违规和软风险。这样可以把明显不合理的候选挡在训练入口之外。
+
+\subsection{现有工作的不足}
+
+已有研究分别覆盖 MRTA、强化学习控制和 LLM 奖励生成，但把三者直接连接起来仍存在工程缺口。第一，任务规划器输出的高层步骤未必能直接转化为强化学习可使用的目标点和奖励函数。第二，LLM 生成代码虽然具有灵活性，却可能访问不存在的对象属性，或者遗漏与仓库环境相关的碰撞逻辑。第三，训练后才发现奖励函数不安全，会浪费策略搜索成本；若未来接入真实机器人，还会增加硬件风险。
+
+本文不把 LLM 视为可以独立解决全部控制问题的黑盒，而是把它放在有边界的链路中：任务表达必须经过 DAG 结构校验，奖励代码必须通过接口约束，候选奖励必须先经过世界模型短时域预检，执行结果必须回到可追溯的数据文件。该设计更适合作为本科阶段可实现、可验证的系统方案。
+
+\section{问题建模}
+
+\subsection{仓储环境与异构机器人}
+
+设二维仓储环境为 $\mathcal{W}=[0,M]\times[0,M]$，本文实验中 $M=20$。货架、PACK 打包区和 QC 质检区均抽象为轴对齐矩形障碍集合
+\begin{equation}
+  \mathcal{O}=\{o_j=(x_j^{\min},y_j^{\min},
+  x_j^{\max},y_j^{\max})\}_{j=1}^{N_o}.
+\end{equation}
+矩形抽象能够明确判断机器人是否进入不可通行区域，也便于在语义规划阶段检查相邻任务点之间的直线路径是否穿越障碍。本文不讨论机械臂抓取接触力，而是关注移动机器人在仓库通道中的协同调度。
+
+异构机器人集合记为 $\mathcal{A}=\{a_i\}_{i=1}^{N}$。第 $i$ 台机器人在时刻 $t$ 的状态写为
+\begin{equation}
+  s_i^t=(p_i^t,v_i^t,m_i,\bar v_i,L_i,l_i^t),
+\end{equation}
+其中 $p_i^t\in\mathbb{R}^2$ 和 $v_i^t\in\mathbb{R}^2$ 分别表示位置和速度，$m_i$ 为质量，$\bar v_i$ 为最大速度，$L_i$ 为载荷上限，$l_i^t$ 为当前载荷。异构性并非只体现在机器人编号上，而是通过速度、质量和载荷参数进入奖励函数与世界模型。
+
+\subsection{长程任务与 DAG 表示}
+
+仓库调度员给出的自然语言指令通常包含多个业务动作，例如读取拣货单、到货架取货、在 PACK 区交接、前往 QC 复核以及提交出库状态。本文将任务转换为 DAG：
+\begin{equation}
+  \mathcal{G}=(V,E), \qquad
+  V=\{v_1,v_2,\ldots,v_K\}.
+\end{equation}
+每个节点 $v_k$ 包含 \texttt{id}、\texttt{type}、\texttt{target}、\texttt{desc} 和 \texttt{depends\_on}。边 $(v_i,v_j)\in E$ 表示节点 $v_j$ 只有在 $v_i$ 完成后才能启动。对于需要多台机器人同时到位的步骤，节点还记录 \texttt{required\_agents} 和每台机器人的局部目标点。
+
+这种表达与只优化最终目标不同。后者可能得到“机器人最终到达出库区”的策略，但无法证明中间是否完成取货、交接和质检。DAG 使完整任务覆盖可以按节点检查，也使每个阶段都能产生局部奖励信号，从而缓解长程任务的奖励稀疏。
+
+\subsection{优化目标}
+
+本文希望在完成 DAG 的同时降低物理违规和搜索成本。对完整任务定义综合目标
+\begin{equation}
+  J = \lambda_1 C_{\mathrm{dag}}
+  -\lambda_2 V_{\mathrm{rate}}
+  -\lambda_3 \Sigma\mathrm{ASE},
+\end{equation}
+其中 $C_{\mathrm{dag}}$ 表示 DAG 节点完成质量，$V_{\mathrm{rate}}$ 表示执行历史中的违规比例，$\Sigma\mathrm{ASE}$ 表示各节点首次进入目标阈值所需环境步数之和。本文不声称已经获得全局最优解，而是实现一条能够围绕上述指标生成、筛选和回溯候选奖励的工程流程。
+
+\section{三层解耦调度框架}
+
+\subsection{总体架构}
+
+系统流程如图\ref{fig:architecture}所示。语义感知层接收自然语言指令与仓库环境描述，输出子任务 DAG；增强转换层为每个节点生成候选奖励，完成代码安全检查和世界模型预检；物理执行层对通过预检的候选执行 MAPPO 训练，并将策略表现、违规信息和 Reflection 反馈写入实验记录。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\columnwidth]{1.png}
+  \caption{基于 LLM 与世界模型的三层调度框架}
+  \label{fig:architecture}
+\end{figure}
+
+系统把规划、校验和执行拆成可替换模块，三层职责见表\ref{tab:layers}。一方面，在线模式可以调用 LLM 生成 DAG 和奖励候选；另一方面，为保证复现实验稳定，也可以从配置文件读取固定 DAG，并使用本地候选采样逻辑。两种模式共享同一代码检查、世界模型预检和执行流程。
+
+\begin{table}[htbp]
+\centering
+\caption{三层框架的输入、输出与职责}
+\label{tab:layers}
+\small
+\begin{tabularx}{\columnwidth}{p{0.18\columnwidth}XX}
+\toprule
+层级 & 主要输入 & 输出与职责 \\
+\midrule
+语义感知层 & 自然语言指令、环境描述 & 结构化 DAG、依赖关系、目标点和必要航点 \\
+增强转换层 & DAG 节点、机器人规格、上一轮反馈 & 受限奖励代码、物理预检结论和 Reflection \\
+物理执行层 & 通过预检的奖励函数、仓库环境 & MAPPO 策略、轨迹、指标和 checkpoint \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{语义感知层：DAG 任务分解}
+
+设自然语言任务为 $\mathcal{I}$，环境描述为 $\mathcal{E}$，语义层输出
+\begin{equation}
+  \mathcal{G}=(V,E),
+\end{equation}
+其中，$V=\{v_1,\ldots,v_n\}$ 表示原子子任务集合，$E$ 表示时序依赖。每个节点至少包含编号、类型、目标点、描述和依赖节点。对于穿越货架的直线路径，规划提示中要求显式加入 Navigate 航点，使 DAG 同时表达业务步骤和可通行性约束。
+
+在离线可复现实验中，系统对 DAG 执行节点数量限制、坐标校正和无环检查。每个子任务完成后，不直接把训练最后一步状态传给下一节点，而是选择该阶段平均目标距离最小的可行状态作为接续状态。这可减少策略在到达目标后继续探索造成的位置漂移。
+
+\begin{table}[htbp]
+\centering
+\caption{三阶段 Prompt 链}
+\label{tab:prompt}
+\small
+\begin{tabularx}{\columnwidth}{p{0.20\columnwidth}XX}
+\toprule
+阶段 & 输入 & 输出约束 \\
+\midrule
+任务规划 & 指令、地图、障碍物 & JSON DAG；保留依赖关系；必要时加入 Navigate 航点 \\
+奖励编写 & 子任务、机器人规格 & \texttt{custom\_reward} 函数；距离项归一化；包含物理惩罚 \\
+反思重写 & 旧代码、失败诊断 & 围绕碰撞、越界、超速或载荷风险局部修正 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表\ref{tab:prompt}给出了三阶段 Prompt 链。在线规划 Prompt 不仅描述业务目标，还写入货架矩形和安全裕度。模型需要返回严格 JSON 数组，系统再进行解析、节点数量限制、坐标裁剪和 DAG 无环检查。如果在线结果为空或解析失败，则保留配置文件中的固定 DAG。这样做不是掩盖在线失败，而是把“研究在线生成能力”和“保证实验可复现”区分开来。
+
+\subsection{增强转换层：奖励代码与物理预检}
+
+奖励生成器围绕当前子任务生成
+\begin{equation}
+  R=R_{\mathrm{dist}}+R_{\mathrm{success}}
+  -R_{\mathrm{speed}}-R_{\mathrm{load}}-R_{\mathrm{obstacle}}.
+\end{equation}
+其中距离项采用地图尺度归一化，异构载荷惩罚使用
+\begin{equation}
+ R_{\mathrm{load},i}=
+ -\exp\left(\frac{l_i-L_i}{\sigma}\right)
+ \mathbb{I}(l_i>L_i),
+\end{equation}
+其中 $l_i$ 和 $L_i$ 分别表示机器人当前载荷与载荷上限，$\sigma$ 为平滑系数。
+
+生成代码必须定义 \texttt{custom\_reward(agents, targets)}，返回 \texttt{(reward, done, info)}。表\ref{tab:reward-sandbox}列出了接口与安全约束。系统只开放基础数值函数和 \texttt{numpy}，并拒绝 \texttt{eval}、\texttt{exec}、\texttt{open}、\texttt{os.}、\texttt{subprocess}、\texttt{socket} 等关键字。候选编译后还会使用探针状态调用一次，以确认返回结构能够被执行器解析。
+
+\begin{table}[htbp]
+\centering
+\caption{奖励代码的接口与安全约束}
+\label{tab:reward-sandbox}
+\small
+\begin{tabularx}{\columnwidth}{p{0.24\columnwidth}X}
+\toprule
+约束类别 & 实现方式 \\
+\midrule
+函数签名 & 仅接受 \texttt{custom\_reward(agents, targets)} \\
+可访问属性 & \texttt{pos}、\texttt{vel}、\texttt{max\_v}、\texttt{load\_limit}、\texttt{current\_load} \\
+返回值 & \texttt{(reward, done, info)}；\texttt{info} 至少包含距离与违规标记 \\
+允许能力 & 基础数值函数和注入的 \texttt{numpy} 对象 \\
+拒绝接口 & 文件、网络、动态执行、系统调用和动态导入 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+静态过滤之后，系统在受限命名空间中编译候选代码，并使用一组探针机器人状态调用函数。如果返回值无法转换为数值、\texttt{done} 无法转换为布尔值，或 \texttt{info} 缺少必要字段，候选会在训练前被拒绝。与运行数千步后再发现接口错误相比，该检查成本更低，也使 LLM 输出边界更清晰。
+
+\subsection{轻量世界模型校验}
+
+本文实现的世界模型由运动学先验和小型多层感知机组成。输入包含归一化位置、速度、动作、质量、最大速度和载荷比例，输出下一时刻位置、速度和安全距离估计。运动学先验写为
+\begin{equation}
+  \tilde v_i^{t+1}=\operatorname{clip}
+  (v_i^t+a_i^t\Delta t,-\bar v_i,\bar v_i),
+\end{equation}
+\begin{equation}
+  \tilde p_i^{t+1}=p_i^t+\tilde v_i^{t+1}\Delta t.
+\end{equation}
+上述运动学先验提供稳定骨架，小型网络学习轻量残差。当前 \texttt{TinyDynamicsModel} 的输入维度为 10，输出维度为 5，网络结构为 $10$-$64$-$64$-$5$。输出中前四维对应下一时刻位置和速度，第五维对应预测安全距离。给定候选奖励 $R$，校验器在 $H$ 步短时域预测中检查边界、货架矩形、速度限制与安全裕度。综合评分为
+\begin{equation}
+  \mathrm{Score}=0.75\,\mathrm{HardScore}
+  +0.25\,\mathrm{RiskScore}.
+\end{equation}
+
+表\ref{tab:wm-decision}给出了世界模型预检的分级规则。当前实现中，若硬违规比例 $\mathrm{HardRate}>0.08$，候选被标记为 REJECT；若未达到硬拦截阈值，但存在硬违规、路径风险不低于 0.45、平均软风险不低于 0.24 或总评分低于 0.90，则标记为 PASS-WARN。其余候选标记为 PASS。保留 PASS-WARN 的原因是强化学习早期允许存在可修正的边界样本，过度拦截反而会缩小奖励搜索空间。
+
+\begin{table}[htbp]
+\centering
+\caption{世界模型预检的分级规则}
+\label{tab:wm-decision}
+\small
+\begin{tabularx}{\columnwidth}{p{0.20\columnwidth}X}
+\toprule
+判定 & 条件与处理方式 \\
+\midrule
+PASS & 未发现需要提示的风险，候选进入训练 \\
+PASS-WARN & 存在硬违规样本、路径风险、平均软风险或低评分，但硬违规比例未超过 0.08；保留候选并记录诊断 \\
+REJECT & $\mathrm{HardRate}>0.08$；候选不进入策略训练，诊断进入 Reflection 或恢复流程 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+硬违规包括越界、进入货架矩形区域以及速度超过限制；软风险表示机器人尚未发生硬碰撞，但距离障碍物不足 $0.6\,\mathrm{m}$。此外，系统计算 RouteRisk，用于判断当前位置至目标点的直线路径是否穿过障碍，以及奖励函数是否对风险状态给出足够惩罚。预检消息保留 Score、HardViolations、HardRate、SoftRisk、AvgRisk、RouteRisk 和 Decision，便于在面板和 CSV 中回溯。
+
+\subsection{世界模型训练数据与 Reflection}
+
+轻量世界模型的训练数据来自两部分。第一部分是离线合成数据：系统随机采样机器人状态与动作，根据同一套运动学先验生成下一状态，用于在正式奖励搜索前得到可用的初始模型。第二部分是在线轨迹数据：执行器在环境运行过程中保存状态转移，若开启在线更新，则可用这些轨迹继续修正模型。默认模型保存为 \texttt{models/world\_model.pt}，也可以通过独立训练脚本重新生成。
+
+这种实现必须与“大规模预训练世界模型”区分开。本文使用的是面向仓储移动机器人的小型预测器，优势在于结构可解释、训练成本可控，并且能够显式叠加地图边界和矩形障碍规则；不足是它不能刻画复杂接触力、轮胎摩擦或三维机器人姿态。因此，本文把世界模型输出解释为训练前风险筛选依据，而不是对真实物理世界的完整重建。
+
+当候选被标记为 PASS-WARN 或 REJECT 时，系统会把数值诊断整理为 Reflection 文本。例如，诊断可以指出硬碰撞比例过高、直线路径穿过货架、速度惩罚不足或安全裕度过小。下一轮生成不需要推翻整个奖励函数，而是围绕对应惩罚项进行局部调整。Reflection 同时保留上一轮候选代码，使修改能够被追踪。
+
+\section{执行与工程实现}
+
+\subsection{MAPPO 执行和早期诊断}
+
+物理执行层采用轻量 MAPPO。共享 Actor 接收单机器人局部观测，中心化 Critic 在训练阶段接收所有机器人状态。3 机器人配置的 Actor 为 $6$-$64$-$64$-$2$，Critic 为 $18$-$128$-$128$-$1$；扩展到 5 台机器人时，Critic 输入维度变为 30，因此应训练或切换对应规模的 checkpoint，而不能直接复用 3 机器人模型。
+
+执行器按训练块记录回报和违规标记。在 warmup 后，监控器比较早期回报均值与最近回报均值，计算变化率 $\kappa$，同时统计平均违规率 $\gamma$。当收敛停滞或违规率超过阈值时，训练提前终止，诊断文本进入 Reflection。整体步骤如下，汇总见表\ref{tab:workflow}：
+\begin{enumerate}
+  \item 读取或生成 DAG，并进行结构校验；
+  \item 针对当前节点生成多个奖励候选；
+  \item 编译候选并执行世界模型预检；
+  \item 对 PASS 或 PASS-WARN 候选执行 MAPPO 训练；
+  \item 选择综合评分较高的候选，并把诊断反馈给下一节点或下一轮搜索；
+  \item 若候选均被拒绝，启用强调避障和安全裕度的恢复候选。
+\end{enumerate}
+
+训练监控器使用
+\begin{equation}
+  \kappa=\frac{\overline{R}_{\mathrm{recent}}-
+  \overline{R}_{\mathrm{early}}}{|\mathcal{H}|},
+  \qquad
+  \gamma=\frac{1}{|\mathcal{H}|}
+  \sum_{t\in\mathcal{H}}\mathbb{I}(v_t=1),
+\end{equation}
+其中 $\mathcal{H}$ 为当前历史窗口，$v_t$ 表示违规标记。代码中的 warmup 步数为
+\begin{equation}
+  T_{\mathrm{warmup}}=
+  \min(5000,\max(2000,\lfloor0.2T\rfloor)).
+\end{equation}
+只有在 $T_{\mathrm{warmup}}<t<0.6T$ 且历史记录数量足够时，监控器才触发早期终止判断。当前默认阈值为 $\kappa<-0.01$ 或 $\gamma>0.6$。这一规则主要用于长步数训练中的提前止损；当前每节点 512 步展示配置不足以完整触发该 warmup 逻辑，因此本文不把早期终止写成已完成的量化优势。
+
+\begin{table}[htbp]
+\centering
+\caption{奖励搜索和执行流程}
+\label{tab:workflow}
+\small
+\begin{tabularx}{\columnwidth}{p{0.10\columnwidth}X}
+\toprule
+步骤 & 处理内容 \\
+\midrule
+1 & 读取自然语言指令和地图，在线生成或离线读取 DAG \\
+2 & 校验节点数量、坐标、依赖关系和可通行航点 \\
+3 & 为当前节点生成候选奖励，执行静态安全检查与探针调用 \\
+4 & 使用世界模型执行 $H$ 步预检，记录 PASS、PASS-WARN 或 REJECT \\
+5 & 对可训练候选运行 MAPPO，保存指标、轨迹和 checkpoint \\
+6 & 选择当前节点候选；若全部拒绝，启用安全恢复奖励 \\
+7 & 将最佳可行状态传递给下一 DAG 节点，直至流程结束 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{数据记录与复现}
+
+每次实验输出 \texttt{run\_config.json}、\texttt{summary.csv}、\texttt{history.csv}、\texttt{reward\_search.csv} 和 \texttt{trajectories.json}，用途见表\ref{tab:outputs}。配置文件记录自然语言指令、DAG、地图和参数；摘要记录各节点成功率、完成度、违规率和 ASE；搜索文件记录奖励代码、世界模型消息和 Reflection。前端面板读取这些文件并显示任务链、轨迹、训练曲线和候选筛选过程。该记录方式使演示结果可以追溯到具体配置和代码，而不是仅保留截图。
+
+\begin{table}[htbp]
+\centering
+\caption{实验输出文件及用途}
+\label{tab:outputs}
+\small
+\begin{tabularx}{\columnwidth}{p{0.32\columnwidth}X}
+\toprule
+文件 & 主要内容 \\
+\midrule
+\texttt{run\_config.json} & 指令、DAG、地图、机器人与训练参数 \\
+\texttt{summary.csv} & 各方法、各节点的完成度、违规率和 ASE \\
+\texttt{history.csv} & 每个环境步的回报、距离、成功与违规标记 \\
+\texttt{reward\_search.csv} & 候选参数、代码、世界模型消息和 Reflection \\
+\texttt{trajectories.json} & 各方法、各节点的机器人执行轨迹 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+实验页与演示页承担不同职责。实验页读取 CSV 和 JSON，展示训练曲线、风险校验、奖励候选和指标；演示页读取部署 replay，连续播放 DAG 各节点的推理轨迹。训练过程允许探索和抖动，部署 replay 则用于表达加载 checkpoint 后的执行流程。将两者分开可以避免把探索阶段轨迹误当成真实部署行为。
+
+\subsection{OpenHarmony 通信适配边界}
+
+系统中的训练和面板运行在 PC 或边缘侧。OpenHarmony 端侧主要承担设备发现、连接管理、状态上报、任务接收和执行反馈。通信适配层使用 JSON Lines 消息表达任务、位姿、电量、载荷和完成状态，可由 Socket 直连，也可由软总线侧适配器转发。需要强调的是，当前量化结果来自二维仿真，不等同于真实机器狗或无人机实验。真实设备通信链路属于工程可行性验证，通信时延、断线重连和设备误差仍需后续测试。
+
+在当前仓库中，\texttt{communication/socket\_bridge.py} 是独立部署适配层，不参与 \texttt{experiments.py} 的训练和对比实验。示例遥测消息为
+\begin{center}
+\small
+\texttt{\{"type":"telemetry",}\\
+\texttt{"robot\_id":"ohos-agv-01",}\\
+\texttt{"payload":\{"pos":[3.2,4.1],}\\
+\texttt{"battery":0.83,"load":2.0\}\}}
+\end{center}
+通信层与指标统计分离，是为了避免网络时延和设备波动混入算法对比结论。真实 OpenHarmony 终端既可以通过 Socket 直接发送 JSON Lines，也可以由软总线侧适配器把分布式消息转换为同一协议。
+
+\section{实验与分析}
+
+\subsection{实验设置}
+
+本文在 $20\,\mathrm{m}\times20\,\mathrm{m}$ 二维连续仓库中验证流程。仓库包含横向货架区、PACK 打包区、QC 质检区以及入库、出库缓存区。机器人受到地图边界、矩形障碍碰撞、最大速度、载荷比例和 $0.6\,\mathrm{m}$ 安全裕度约束。模拟器突出任务调度和安全预检，不模拟轮胎摩擦、机械臂接触力等复杂动力学。
+
+\begin{table}[htbp]
+\centering
+\caption{生产仓库障碍区域配置}
+\label{tab:warehouse}
+\small
+\begin{tabular}{ccc}
+\toprule
+区域 & 左下角坐标 & 右上角坐标 \\
+\midrule
+A1 & $(5.0,2.1)$ & $(9.2,3.2)$ \\
+A2 & $(10.8,2.1)$ & $(15.0,3.2)$ \\
+B1 & $(5.0,5.0)$ & $(9.2,6.1)$ \\
+B2 & $(10.8,5.0)$ & $(15.0,6.1)$ \\
+C1 & $(5.0,13.9)$ & $(9.2,15.0)$ \\
+C2 & $(10.8,13.9)$ & $(15.0,15.0)$ \\
+D1 & $(5.0,16.8)$ & $(9.2,17.9)$ \\
+D2 & $(10.8,16.8)$ & $(15.0,17.9)$ \\
+PACK & $(2.6,8.7)$ & $(4.1,10.9)$ \\
+QC & $(15.9,8.7)$ & $(17.4,10.9)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表\ref{tab:warehouse}列出代码中 \texttt{production\_warehouse.json} 的障碍区域。A--D 行表示横向货架，PACK 和 QC 为服务岛。地图中部保留十字主通道，左右分别连接入库和出库缓存方向。该布局不是照搬某个真实仓库，而是对常见“货架区 + 主通道 + 服务岛 + 缓存区”流程的可控抽象。固定地图有助于在比较不同任务时控制拓扑变量。
+
+\begin{table}[htbp]
+\centering
+\caption{三类异构机器人参数}
+\label{tab:agents}
+\begin{tabular}{cccc}
+\toprule
+机器人 & 质量/kg & 最大速度/(m/s) & 载荷上限/kg \\
+\midrule
+R0 & 1.0 & 5.0 & 5.0 \\
+R1 & 3.0 & 3.0 & 12.0 \\
+R2 & 5.0 & 2.0 & 20.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+基础实验使用表\ref{tab:agents}中的 3 台机器人。五机器人任务使用表\ref{tab:five-agents}所示的独立配置，并在相同设备族上扩展协作角色。当前配置每个节点训练 512 个环境步，每轮使用 1 个候选，DAG 来自固定配置，奖励候选来自本地 Eureka-style 参数采样。四种方法均由同一实验入口顺序运行，结果保存为 CSV 和 JSON 文件。
+
+\begin{table}[htbp]
+\centering
+\caption{五机器人扩展配置参数}
+\label{tab:five-agents}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccccc}
+\toprule
+机器人 & 质量/kg & 最大速度/(m/s) & 载荷上限/kg & 初始载荷/kg \\
+\midrule
+R0 & 1.0 & 5.0 & 5.0 & 1.0 \\
+R1 & 2.5 & 3.4 & 10.0 & 2.0 \\
+R2 & 5.5 & 2.0 & 24.0 & 5.0 \\
+R3 & 1.4 & 4.2 & 4.0 & 0.8 \\
+R4 & 3.8 & 2.8 & 14.0 & 2.8 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{四组可复现实例的任务规模}
+\label{tab:scenarios}
+\small
+\begin{tabularx}{\columnwidth}{Xp{0.14\columnwidth}p{0.14\columnwidth}}
+\toprule
+场景 & 机器人 & DAG 节点 \\
+\midrule
+生产仓质检后协同出库 & 3 & 6 \\
+生产仓入库补货闭环 & 3 & 7 \\
+五机器人分拣出库波次 & 5 & 7 \\
+五机器人补货盘点复核 & 5 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表\ref{tab:scenarios}概括了四组可复现实例。质检后协同出库任务要求 R0 读取拣货单、R2 到 B2 货架取下重载周转箱、R1 在 PACK 旁建立交接位；三车交接后，R0 与 R1 到 QC 复核标签，随后 R1 与 R2 将货物送至出库缓存区。入库补货闭环则改变业务顺序：R2 从入库缓存接收补货箱，R0 扫描 B1 空位，R1 在 PACK 旁准备交接，随后执行 C2 补货、C1 复核、QC 确认和 PACK 提交。
+
+五机器人任务在相同仓库拓扑上增加并行角色。例如分拣出库波次中，R0 负责波次单和 SKU 复核，R1 负责 PACK 交接位，R2 负责 B2 重载箱取货，R3 负责 C2 高位货架标签扫描，R4 负责 QC 质检与队列护航。增加机器人数量后，任务 DAG 仍可以沿用同一节点表示，但中心化 Critic 的输入维度需要变化。
+
+\begin{table*}[htbp]
+\centering
+\caption{生产仓质检后协同出库任务的 DAG 样例}
+\label{tab:outbound-dag}
+\small
+\begin{tabularx}{0.95\textwidth}{cp{0.15\textwidth}p{0.15\textwidth}X}
+\toprule
+节点 & 类型 & 参与机器人 & 子任务描述 \\
+\midrule
+T1 & ParallelPrepare & R0, R1, R2 & R0 读取拣货单，R1 准备 PACK 交接位，R2 到 B2 横向货架取货位 \\
+T2 & PickShelf & R0, R2 & R2 从 B2 取下重载周转箱，R0 完成 SKU 复核 \\
+T3 & Transfer & R0, R1, R2 & 三车在 PACK 旁完成货物交接与载荷确认 \\
+T4 & ScanShelf & R0, R1 & R0 与 R1 前往 QC 质检岛复核标签和单据 \\
+T5 & Deliver & R1, R2 & R1 与 R2 协同将重载箱送至右下出库缓存区 \\
+T6 & Report & R0, R1, R2 & 三车在出库缓存区完成状态提交并释放资源 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+表\ref{tab:outbound-dag}展示了固定配置中的一个完整 DAG。这里的“参与机器人”不意味着其他机器人从环境中消失，而是表示该节点的主要协作角色。每个节点还保存局部目标点，地图校正器会把落入障碍物或服务岛内部的目标调整到可通行边缘。DAG 既保留业务语义，也把底层策略可以执行的空间目标交给训练流程。
+
+\subsection{评价指标与对比方法}
+
+本文记录四类指标。子任务成功率表示是否进入成功半径。完成度用于表达未完全成功时与目标的接近程度，当前实现为
+\begin{equation}
+ C =
+ \begin{cases}
+ 1, & \text{任务进入成功半径},\\
+ \max\left(0,1-\dfrac{d_{\mathrm{best}}-r_s}{M-r_s}\right),
+ & \text{其他情况},
+ \end{cases}
+\end{equation}
+其中 $d_{\mathrm{best}}$ 表示历史最佳平均距离，$r_s$ 表示成功半径。违规率为
+\begin{equation}
+ V_{\mathrm{rate}}=\frac{1}{T}
+ \sum_{t=1}^{T}\mathbb{I}(v_t=1).
+\end{equation}
+$\Sigma$ASE 表示各 DAG 节点首次达到距离阈值所需步数之和。世界模型还记录 HardViolations、HardRate、AvgRisk、RouteRisk 和 Decision。
+
+对比流程包括：Manual-R，人工稠密奖励；Vanilla-Eureka，仅针对最终目标搜索奖励，不进行完整 DAG 分解和世界模型预检；Ablation-WM，保留 DAG 和奖励搜索但去掉预检；Ours，使用完整框架。由于 Vanilla-Eureka 只优化终点，本文同时报告完整链路覆盖节点数，避免把“到达终点”误判为“完成整条任务链”。
+
+\begin{table}[htbp]
+\centering
+\caption{对比流程及模块差异}
+\label{tab:baselines}
+\small
+\begin{tabular}{lccc}
+\toprule
+方法 & DAG & 奖励搜索 & 世界模型预检 \\
+\midrule
+Manual-R & 是 & 否 & 否 \\
+Vanilla-Eureka & 否 & 是 & 否 \\
+Ablation-WM & 是 & 是 & 否 \\
+Ours & 是 & 是 & 是 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Manual-R 用于观察人工稠密奖励在相同执行器上的表现；Vanilla-Eureka 用于观察只优化最终目标时的长程覆盖问题；Ablation-WM 用于观察移除训练前物理预检后的变化。四种流程的模块差异见表\ref{tab:baselines}。
+
+\subsection{实验结果}
+
+表\ref{tab:preliminary}汇总了四组生产仓实例中 Ours 的运行结果。节点成功率按 DAG 节点平均，违规率按节点运行均值统计。
+
+\begin{table}[htbp]
+\centering
+\caption{本文方法的单次轻量实例结果}
+\label{tab:preliminary}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+场景 & 机器人 & 节点 & 成功率 & 平均违规率 & $\Sigma$ASE \\
+\midrule
+质检后协同出库 & 3 & 6 & 0.8333 & 0.0234 & 424 \\
+入库补货闭环 & 3 & 7 & 0.8571 & 0.0159 & 465 \\
+五车分拣出库 & 5 & 7 & 0.8571 & 0.0449 & 488 \\
+五车补货盘点 & 5 & 7 & 0.8571 & 0.0279 & 371 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+为比较各模块在当前实现中的表现，表\ref{tab:comparison}进一步汇总四组生产仓实例的保存结果。Manual-R、Ablation-WM 和 Ours 均执行完整 DAG，共包含 27 个节点；Vanilla-Eureka 只针对每条任务链的最终节点训练，因此仅覆盖 4 个节点。Vanilla-Eureka 的 4/4 表示单终点执行结果，不能等同于完整长程任务成功率。Ours 在完整链路上成功完成 23/27 个节点，平均违规率为 0.0282。
+
+\begin{table}[H]
+\centering
+\caption{四组生产仓轻量运行的汇总对比}
+\label{tab:comparison}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+方法 & 完整链路覆盖节点 & 成功节点/执行节点 & 平均完成度 & 平均违规率 \\
+\midrule
+Manual-R & 27/27 & 17/27 & 0.9009 & 0.3804 \\
+Vanilla-Eureka & 4/27 & 4/4$^{*}$ & 1.0000 & 0.0542 \\
+Ablation-WM & 27/27 & 16/27 & 0.8438 & 0.6377 \\
+Ours & 27/27 & 23/27 & 0.9942 & 0.0282 \\
+\bottomrule
+\end{tabular}
+}
+\parbox{\columnwidth}{\footnotesize $^{*}$Vanilla-Eureka 仅执行每条任务链的最终节点，其结果不代表完整 DAG 覆盖。}
+\end{table}
+
+已有记录还展示了预检和恢复逻辑的具体作用。在五车分拣出库实例中，第 6 个节点的一项候选在短时域预测中出现 16 次硬违规，$\mathrm{HardRate}=10.67\%$，超过 8\% 阈值，因此被标记为 REJECT。系统随后启用 \texttt{wm\_safe\_recovery} 候选，再进入训练和后续节点执行。这个案例能够直接从 \texttt{reward\_search.csv} 与 \texttt{summary.csv} 追溯，说明预检器参与了奖励候选选择，并在硬拦截后为策略训练提供安全恢复分支。
+
+\begin{table}[H]
+\centering
+\caption{五车分拣出库节点 6 的预检与恢复记录}
+\label{tab:recovery}
+\small
+\begin{tabularx}{\columnwidth}{p{0.20\columnwidth}XXXX}
+\toprule
+候选 & 硬违规数 & HardRate & AvgRisk & 判定 \\
+\midrule
+原始候选 & 16 & 10.67\% & 0.27 & REJECT \\
+安全恢复候选 & 0 & 0.00\% & 0.06 & PASS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表\ref{tab:recovery}中的恢复候选并不是虚构的理想结果，而是结果文件中记录的 \texttt{wm\_safe\_recovery} 分支。其参数提高货架间距惩罚和碰撞惩罚，预检评分从 0.85 提升到 0.98，路径风险为 0。随后该候选进入 512 步轻量训练，并在结果摘要文件中保留对应 checkpoint 路径。该实例说明系统不仅能够给出“有风险”的文字提示，还能在候选被硬拦截时切换到可训练的保守奖励。
+
+安全恢复奖励使用可解释的保守模板：
+\begin{equation}
+ R_{\mathrm{rec}}=-\frac{\bar d}{14}
+ -0.08P_{\mathrm{sl}}
+ -2.8P_{\mathrm{clearance}}
+ -12\mathbb{I}_{\mathrm{collision}}
+ +12\mathbb{I}_{\mathrm{success}},
+\end{equation}
+其中 $\bar d$ 为机器人到各自目标点的平均距离，$P_{\mathrm{sl}}$ 表示速度和载荷压力，$P_{\mathrm{clearance}}$ 表示障碍物安全间距惩罚。该模板只在所有常规候选均无法通过预检时启用，其作用是保证任务搜索流程不会因单轮代码生成失败而完全中断。恢复模板并不替代后续奖励搜索，也不代表任意环境中的最优奖励结构。
+
+\subsection{部署 replay 与模型复用边界}
+
+当前四组任务还保存了部署 replay，用于在前端按 DAG 连续播放推理轨迹。replay 中包含仓库地图、障碍物、每帧机器人位置、当前节点、目标点和安全状态。页面一帧对应一个环境步，模拟器步长为 $0.1\,\mathrm{s}$；前端为了现场展示会加速播放，因此页面动画速度不等同于真实机器人运行速度。
+
+模型是否能够复用，取决于底层状态空间、动作空间、机器人动力学和仓库拓扑是否保持一致，而不是仅取决于 DAG 节点数量。同一生产仓库内，如果任务只改变目标货架、交接顺序和局部航点，可以加载对应机器人规模下已经训练的 checkpoint 进行部署推理；当机器人数量从 3 台扩展到 5 台时，Critic 输入维度从 18 变为 30，需要切换对应规模的模型。当仓库拓扑或机器人动力学明显变化时，也需要重新训练或迁移训练。本文不把同仓库复用表述为对任意新任务的零样本泛化。
+
+\section{结论}
+
+本文面向异构多机器人长程任务中的奖励稀疏和语义--物理脱节问题，构建了 \methodname{} 三层解耦框架。语义层用 DAG 表达长程任务依赖，增强转换层对受限奖励代码进行静态检查和轻量世界模型预检，执行层使用 MAPPO 完成连续控制并生成 Reflection 反馈。四组生产仓实例中，完整方法成功完成 23/27 个 DAG 节点，平均违规率为 0.0282；世界模型还能够拦截高风险候选并切换到安全恢复奖励。结果说明，任务 DAG、奖励搜索和训练前物理校验可以形成可执行、可追溯的多机器人调度流程。
+
+\begin{thebibliography}{99}
+\bibitem{zitouni2020} Zitouni F, Harous S, Maamri R. A distributed approach to the multi-robot task allocation problem using the consensus-based bundle algorithm and ant colony system[J]. IEEE Access, 2020, 8: 27479--27494.
+\bibitem{mahato2023} Mahato P, Saha S, Sarkar C, et al. Consensus-based fast and energy-efficient multi-robot task allocation[J]. Robotics and Autonomous Systems, 2023, 159: 104270.
+\bibitem{yu2023language} Yu W, Gileadi N, Fu C, et al. Language to rewards for robotic skill synthesis[J]. arXiv preprint arXiv:2306.08647, 2023.
+\bibitem{xie2024text2reward} Xie T, Zhao S, Wu C, et al. Text2Reward: Reward shaping with language models for reinforcement learning[C]//International Conference on Learning Representations. 2024.
+\bibitem{ma2024eureka} Ma Y J, Liang W, Wang G, et al. Eureka: Human-level reward design via coding large language models[C]//International Conference on Learning Representations. 2024.
+\bibitem{pal2025together} Pal A, Chauhan A, Baranwal M. Together we rise: Optimizing real-time multi-robot task allocation using coordinated heterogeneous plays[J]. arXiv preprint arXiv:2502.16079, 2025.
+\bibitem{lai2025roboballet} Lai M, Go K, Li Z, et al. RoboBallet: Planning for multirobot reaching with graph neural networks and reinforcement learning[J]. Science Robotics, 2025, 10(106): ads1204.
+\bibitem{yu2025bilevel} Yu Y, Tang Q, Jiang Q, et al. A deep reinforcement learning-assisted multimodal multiobjective bilevel optimization method for multirobot task allocation[J]. IEEE Transactions on Evolutionary Computation, 2025, 29(3): 574--588.
+\bibitem{ma2024modular} Ma S, Ruan J, Du Y, et al. An end-to-end deep reinforcement learning based modular task allocation framework for autonomous mobile systems[J]. IEEE Transactions on Automation Science and Engineering, 2024, 22: 1519--1533.
+\bibitem{dai2025heterogeneous} Dai W, Rai U, Chiun J, et al. Heterogeneous multi-robot task allocation and scheduling via reinforcement learning[J]. IEEE Robotics and Automation Letters, 2025, 10(3): 2654--2661.
+\bibitem{wang2020roma} Wang T, Dong H, Lesser V, et al. ROMA: Multi-agent reinforcement learning with emergent roles[J]. arXiv preprint arXiv:2003.08039, 2020.
+\bibitem{bai2024twostep} Bai D, Singh I, Traum D, et al. TwoStep: Multi-agent task planning using classical planners and large language models[J]. arXiv preprint arXiv:2403.17246, 2024.
+\bibitem{gupte2024rebel} Gupte A, Wang R, Venkatesh V L N, et al. REBEL: Rule-based and experience-enhanced learning with LLMs for initial task allocation in multi-human multi-robot teaming[J]. arXiv preprint arXiv:2409.16266, 2024.
+\bibitem{gupta2026scaleplan} Gupta P, Bae S, Li J, et al. Scale-Plan: Scalable language-enabled task planning for heterogeneous multi-robot teams[J]. arXiv preprint arXiv:2603.08814, 2026.
+\bibitem{singh2024lgr2} Singh U, Bhattacharyya P, Namboodiri V P. LGR2: Language guided reward relabeling for accelerating hierarchical reinforcement learning[J]. arXiv preprint arXiv:2406.05881, 2024.
+\bibitem{li2024automc} Li H, Yang X, Wang Z, et al. Auto MC-Reward: Automated dense reward design with large language models for Minecraft[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. 2024: 16426--16435.
+\bibitem{sun2025card} Sun S, Liu R, Lyu J, et al. A large language model-driven reward design framework via dynamic feedback for reinforcement learning[J]. Knowledge-Based Systems, 2025, 326: 114065.
+\end{thebibliography}
+
+\end{document}

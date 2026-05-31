@@ -1,0 +1,27 @@
+{
+  "instruction": "先去 A 区(5,5)取货，然后避开中央障碍物送往 B 区(15,15)，最后前往 C 区(17,5)复核状态",
+  "env_info": "地图 20x20，(10,10) 处有一个直径 2m 的圆形障碍物。机器人需要避开障碍物并按 DAG 顺序完成多阶段任务。",
+  "tasks": [
+    {
+      "id": 1,
+      "type": "Navigate",
+      "target": [5.0, 5.0],
+      "desc": "Pick up at A",
+      "depends_on": []
+    },
+    {
+      "id": 2,
+      "type": "Navigate",
+      "target": [15.0, 15.0],
+      "desc": "Deliver to B avoiding obstacle",
+      "depends_on": [1]
+    },
+    {
+      "id": 3,
+      "type": "Navigate",
+      "target": [17.0, 5.0],
+      "desc": "Inspect C after delivery",
+      "depends_on": [2]
+    }
+  ]
+}

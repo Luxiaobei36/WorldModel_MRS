@@ -1,0 +1,17 @@
+{
+  "name": "production_warehouse",
+  "map_size": 20.0,
+  "description": "A production-style warehouse with horizontal rack rows, a center cross aisle, inbound/outbound buffers, and PACK/QC service islands for receiving, picking, quality check, and shipping workflows.",
+  "obstacles": [
+    {"name": "A1", "x1": 5.0, "y1": 2.1, "x2": 9.2, "y2": 3.2},
+    {"name": "A2", "x1": 10.8, "y1": 2.1, "x2": 15.0, "y2": 3.2},
+    {"name": "B1", "x1": 5.0, "y1": 5.0, "x2": 9.2, "y2": 6.1},
+    {"name": "B2", "x1": 10.8, "y1": 5.0, "x2": 15.0, "y2": 6.1},
+    {"name": "C1", "x1": 5.0, "y1": 13.9, "x2": 9.2, "y2": 15.0},
+    {"name": "C2", "x1": 10.8, "y1": 13.9, "x2": 15.0, "y2": 15.0},
+    {"name": "D1", "x1": 5.0, "y1": 16.8, "x2": 9.2, "y2": 17.9},
+    {"name": "D2", "x1": 10.8, "y1": 16.8, "x2": 15.0, "y2": 17.9},
+    {"name": "PACK", "x1": 2.6, "y1": 8.7, "x2": 4.1, "y2": 10.9},
+    {"name": "QC", "x1": 15.9, "y1": 8.7, "x2": 17.4, "y2": 10.9}
+  ]
+}

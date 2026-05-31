@@ -1,0 +1,27 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE and OS metadata
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
+
+# Generated training artifacts and experiment runs
+models/
+results_*/
+
+# Generated dashboard exports
+dashboard_experiments.html
+dashboard_experiments_data.js
+dashboard_showcase.html
+
+# Downloaded reference paper and extracted text
+eureka.pdf
+eureka_pdf_text.txt

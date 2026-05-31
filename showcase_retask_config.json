@@ -1,0 +1,70 @@
+{
+  "scenario_id": "retask_inspection",
+  "scenario_name": "当前任务：S3货架协同出库",
+  "deadline_s": 180,
+  "instruction": "临时新增出库任务：从调度等待区出发，R0负责在 S2 货架面扫描目标 SKU，R1负责在 PACK 西侧准备交接位，R2负责到 S3 货架面取下重载箱；三车在 PACK 前完成交接确认后，R0继续复核 S5 高位货架，R1与R2协同把货物送到出库缓存区。任务要求三类机器人同时参与，避开货架和打包台，并在任务定义完成时限内完成。",
+  "env_info": "同一 20x20 仓库地图，任务点落在货架可操作面、PACK 交接位和出库缓存区。演示阶段不重新训练强化学习模型，复用已训练 MAPPO checkpoint 做秒级部署推理，并经过物理安全层生成可执行轨迹。",
+  "start_positions": [[2.2, 9.4], [2.2, 10.0], [2.2, 10.6]],
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [12.2, 6.2],
+      "desc": "三机器人并行到位：R0扫S2，R1备PACK，R2到S3取货位",
+      "depends_on": [],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [10.85, 5.2], "1": [8.75, 8.8], "2": [14.15, 5.1]},
+      "shelf": "S2,S3,PACK",
+      "interaction": "prepare",
+      "service_s": 2
+    },
+    {
+      "id": 2,
+      "type": "PickShelf",
+      "target": [14.15, 5.1],
+      "desc": "R2从S3货架取下重载箱，R0完成条码复核",
+      "depends_on": [1],
+      "required_agents": [0, 2],
+      "agent_targets": {"0": [10.85, 5.2], "1": [8.75, 8.8], "2": [14.15, 5.1]},
+      "shelf": "S3",
+      "interaction": "pick",
+      "service_s": 8
+    },
+    {
+      "id": 3,
+      "type": "Transfer",
+      "target": [10.95, 8.55],
+      "desc": "三机器人在PACK前完成货物交接与安全确认",
+      "depends_on": [2],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [10.75, 8.4], "1": [8.75, 8.8], "2": [11.35, 8.55]},
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 6
+    },
+    {
+      "id": 4,
+      "type": "ScanShelf",
+      "target": [8.85, 15.4],
+      "desc": "R0复核S5高位货架，R1保持协同观察",
+      "depends_on": [3],
+      "required_agents": [0, 1],
+      "agent_targets": {"0": [8.85, 15.4], "1": [8.35, 14.8], "2": [11.35, 8.55]},
+      "shelf": "S5",
+      "interaction": "scan",
+      "service_s": 5
+    },
+    {
+      "id": 5,
+      "type": "Deliver",
+      "target": [15.8, 11.6],
+      "desc": "R1与R2协同配送到出库缓存区，R0伴随复核",
+      "depends_on": [4],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [15.2, 11.25], "1": [15.8, 11.6], "2": [16.35, 11.25]},
+      "shelf": "OUT",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "scenario_id": "flow_five_restock_wave",
+  "scenario_name": "通道仓五机器人任务：多货架补货复核波次",
+  "deadline_s": 240,
+  "instruction": "通道型仓库新增五机器人多货架补货复核波次：R2携带重载补货箱前往S5，R0扫描S2缺货位，R1在PACK东侧建立交接点，R3复核S4周转箱，R4负责S6高位标签和通道护航；五车完成并行到位、补货上架、标签复核、PACK交接和状态提交。",
+  "env_info": "通道型20x20仓库地图，五机器人补货复核任务用于展示机器人数量扩展后的协同分配和连续轨迹。",
+  "agents": [
+    {"id": 0, "mass": 1.0, "max_v": 5.0, "load_limit": 5.0, "current_load": 1.0},
+    {"id": 1, "mass": 3.0, "max_v": 3.0, "load_limit": 12.0, "current_load": 3.0},
+    {"id": 2, "mass": 5.0, "max_v": 2.0, "load_limit": 20.0, "current_load": 8.0},
+    {"id": 3, "mass": 1.5, "max_v": 4.2, "load_limit": 4.0, "current_load": 0.8},
+    {"id": 4, "mass": 2.5, "max_v": 3.4, "load_limit": 10.0, "current_load": 2.0}
+  ],
+  "start_positions": [[2.2, 8.8], [2.2, 9.4], [2.2, 10.0], [2.2, 10.6], [2.2, 11.2]],
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [10.8, 8.4],
+      "desc": "五车并行到位：R0扫S2，R1备PACK，R2到S5补货位，R3到S4复核位，R4到S6高位标签位",
+      "depends_on": [],
+      "required_agents": [0, 1, 2, 3, 4],
+      "agent_targets": {"0": [10.85, 5.2], "1": [11.35, 8.55], "2": [8.85, 15.4], "3": [5.45, 15.4], "4": [14.25, 15.4]},
+      "shelf": "S2,S4,S5,S6,PACK",
+      "interaction": "prepare",
+      "service_s": 3
+    },
+    {
+      "id": 2,
+      "type": "ScanShelf",
+      "target": [10.85, 5.2],
+      "desc": "R0扫描S2缺货位并确认补货SKU",
+      "depends_on": [1],
+      "required_agents": [0],
+      "agent_targets": {"0": [10.85, 5.2], "1": [11.35, 8.55], "2": [8.85, 15.4], "3": [5.45, 15.4], "4": [14.25, 15.4]},
+      "shelf": "S2",
+      "interaction": "scan",
+      "service_s": 5
+    },
+    {
+      "id": 3,
+      "type": "PickShelf",
+      "target": [8.85, 15.4],
+      "desc": "R2在S5货架面完成补货上架，R3确认S4周转箱状态",
+      "depends_on": [2],
+      "required_agents": [2, 3],
+      "agent_targets": {"0": [10.85, 5.2], "1": [11.35, 8.55], "2": [8.85, 15.4], "3": [5.45, 15.4], "4": [14.25, 15.4]},
+      "shelf": "S5,S4",
+      "interaction": "pick",
+      "service_s": 8
+    },
+    {
+      "id": 4,
+      "type": "ScanShelf",
+      "target": [14.25, 15.4],
+      "desc": "R4复核S6高位标签，确认补货波次无冲突",
+      "depends_on": [3],
+      "required_agents": [3, 4],
+      "agent_targets": {"0": [10.85, 5.2], "1": [11.35, 8.55], "2": [8.85, 15.4], "3": [5.45, 15.4], "4": [14.25, 15.4]},
+      "shelf": "S6",
+      "interaction": "scan",
+      "service_s": 5
+    },
+    {
+      "id": 5,
+      "type": "Transfer",
+      "target": [10.95, 8.55],
+      "desc": "五车在PACK前同步补货、盘点和载荷状态",
+      "depends_on": [4],
+      "required_agents": [0, 1, 2, 3, 4],
+      "agent_targets": {"0": [10.75, 8.4], "1": [11.35, 8.55], "2": [10.2, 8.4], "3": [8.6, 11.55], "4": [11.6, 11.6]},
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 6
+    },
+    {
+      "id": 6,
+      "type": "Deliver",
+      "target": [11.6, 11.6],
+      "desc": "R1与R2提交补货状态，R4完成安全通道确认",
+      "depends_on": [5],
+      "required_agents": [1, 2, 4],
+      "agent_targets": {"0": [10.75, 8.4], "1": [11.55, 11.6], "2": [12.15, 11.6], "3": [8.6, 11.55], "4": [12.6, 11.2]},
+      "shelf": "PACK",
+      "interaction": "deliver",
+      "service_s": 4
+    },
+    {
+      "id": 7,
+      "type": "Report",
+      "target": [15.8, 11.6],
+      "desc": "五车将补货波次状态提交到出库侧缓存区并释放资源",
+      "depends_on": [6],
+      "required_agents": [0, 1, 2, 3, 4],
+      "agent_targets": {"0": [15.2, 11.25], "1": [15.8, 11.6], "2": [16.35, 11.25], "3": [14.7, 11.6], "4": [16.2, 12.0]},
+      "shelf": "OUT",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ]
+}

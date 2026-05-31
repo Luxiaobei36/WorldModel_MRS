@@ -1,0 +1,70 @@
+{
+  "scenario_id": "backup_inventory",
+  "scenario_name": "备用任务一：跨货架库存复核",
+  "deadline_s": 160,
+  "instruction": "临时新增库存复核任务：R0前往 S1 货架面读取低位标签，R1在 PACK 旁建立复核工作位，R2前往 S4 货架面确认重载周转箱；随后三车在中部通道完成信息合并，再由 R0 和 R1 到 S6 货架面复核高位标签，R2保持载荷安全等待。任务要求异构机器人分工协同，不穿越货架和打包台。",
+  "env_info": "同一 20x20 仓库地图，只改变货架交互点、交接点和任务顺序。演示直接复用已训练 MAPPO checkpoint，并由安全轨迹层约束可执行通道。",
+  "start_positions": [[2.2, 9.4], [2.2, 10.0], [2.2, 10.6]],
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [7.2, 8.6],
+      "desc": "R0扫S1低位标签，R1准备PACK工作位，R2到S4确认周转箱",
+      "depends_on": [],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [5.45, 5.4], "1": [8.75, 8.8], "2": [7.45, 15.2]},
+      "shelf": "S1,S4,PACK",
+      "interaction": "prepare",
+      "service_s": 3
+    },
+    {
+      "id": 2,
+      "type": "ScanShelf",
+      "target": [5.45, 5.4],
+      "desc": "R0完成S1条码扫描，R1同步校验清单",
+      "depends_on": [1],
+      "required_agents": [0, 1],
+      "agent_targets": {"0": [5.45, 5.4], "1": [8.75, 8.8], "2": [7.45, 15.2]},
+      "shelf": "S1",
+      "interaction": "scan",
+      "service_s": 6
+    },
+    {
+      "id": 3,
+      "type": "Transfer",
+      "target": [8.6, 11.55],
+      "desc": "三车在中部通道合并盘点信息并确认通行窗口",
+      "depends_on": [2],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [8.25, 11.55], "1": [8.85, 11.55], "2": [7.75, 11.55]},
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 5
+    },
+    {
+      "id": 4,
+      "type": "ScanShelf",
+      "target": [14.25, 15.4],
+      "desc": "R0与R1到S6货架面复核高位标签",
+      "depends_on": [3],
+      "required_agents": [0, 1],
+      "agent_targets": {"0": [14.25, 15.4], "1": [14.75, 15.0], "2": [7.75, 11.55]},
+      "shelf": "S6",
+      "interaction": "scan",
+      "service_s": 6
+    },
+    {
+      "id": 5,
+      "type": "Deliver",
+      "target": [11.6, 11.6],
+      "desc": "三车返回PACK前复核位提交库存状态",
+      "depends_on": [4],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [10.85, 11.6], "1": [11.55, 11.6], "2": [12.15, 11.6]},
+      "shelf": "PACK",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ]
+}

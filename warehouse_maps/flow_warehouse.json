@@ -1,0 +1,14 @@
+{
+  "name": "flow_warehouse",
+  "map_size": 20.0,
+  "description": "A warehouse map with six shelf blocks and one packing station, leaving wider north-south and east-west aisles for long-horizon cooperative routing.",
+  "obstacles": [
+    {"name": "S1", "x1": 6.1, "y1": 2.0, "x2": 6.9, "y2": 7.4},
+    {"name": "S2", "x1": 9.4, "y1": 2.0, "x2": 10.2, "y2": 7.2},
+    {"name": "S3", "x1": 12.7, "y1": 2.0, "x2": 13.5, "y2": 7.4},
+    {"name": "S4", "x1": 6.1, "y1": 12.7, "x2": 6.9, "y2": 18.0},
+    {"name": "S5", "x1": 9.4, "y1": 12.8, "x2": 10.2, "y2": 18.0},
+    {"name": "S6", "x1": 12.7, "y1": 12.7, "x2": 13.5, "y2": 18.0},
+    {"name": "PACK", "x1": 9.4, "y1": 9.2, "x2": 10.6, "y2": 10.8}
+  ]
+}

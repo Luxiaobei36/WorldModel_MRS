@@ -1,0 +1,70 @@
+{
+  "scenario_id": "backup_restock",
+  "scenario_name": "备用任务二：紧急补货入库",
+  "deadline_s": 190,
+  "instruction": "临时新增补货入库任务：R2携带重载补货箱到 S5 货架面等待上架，R0先到 S2 货架面扫描缺货 SKU，R1在 PACK 东侧建立交接点；确认后 R2完成S5上架，R0复核S3低位货架，最后三车把补货状态提交到中部调度点。该任务需要轻载识别、中载协调和重载搬运三种能力共同完成。",
+  "env_info": "同一 20x20 仓库地图，任务仍属于同类仓储导航调度分布，但包含货架取放、PACK 交接和三机器人协同提交。",
+  "start_positions": [[2.2, 9.4], [2.2, 10.0], [2.2, 10.6]],
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [10.8, 8.4],
+      "desc": "R0扫S2缺货位，R1准备PACK东侧交接，R2携补货箱到S5",
+      "depends_on": [],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [10.85, 5.2], "1": [11.35, 8.55], "2": [8.85, 15.4]},
+      "shelf": "S2,S5,PACK",
+      "interaction": "prepare",
+      "service_s": 3
+    },
+    {
+      "id": 2,
+      "type": "PickShelf",
+      "target": [8.85, 15.4],
+      "desc": "R2在S5货架面完成补货上架，R1保持交接确认",
+      "depends_on": [1],
+      "required_agents": [1, 2],
+      "agent_targets": {"0": [10.85, 5.2], "1": [8.35, 14.8], "2": [8.85, 15.4]},
+      "shelf": "S5",
+      "interaction": "pick",
+      "service_s": 8
+    },
+    {
+      "id": 3,
+      "type": "ScanShelf",
+      "target": [14.15, 5.1],
+      "desc": "R0转到S3低位货架复核补货标签",
+      "depends_on": [2],
+      "required_agents": [0],
+      "agent_targets": {"0": [14.15, 5.1], "1": [8.35, 14.8], "2": [8.85, 15.4]},
+      "shelf": "S3",
+      "interaction": "scan",
+      "service_s": 6
+    },
+    {
+      "id": 4,
+      "type": "Transfer",
+      "target": [10.95, 8.55],
+      "desc": "三车在PACK前同步补货状态和载荷状态",
+      "depends_on": [3],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [10.75, 8.4], "1": [11.35, 8.55], "2": [10.2, 8.4]},
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 5
+    },
+    {
+      "id": 5,
+      "type": "Deliver",
+      "target": [11.6, 11.6],
+      "desc": "三车提交补货结果并释放调度资源",
+      "depends_on": [4],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [10.85, 11.6], "1": [11.55, 11.6], "2": [12.15, 11.6]},
+      "shelf": "PACK",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ]
+}

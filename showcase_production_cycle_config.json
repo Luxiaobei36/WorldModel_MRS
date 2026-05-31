@@ -1,0 +1,94 @@
+{
+  "scenario_id": "production_cycle",
+  "scenario_name": "生产仓备用：入库补货闭环",
+  "deadline_s": 260,
+  "instruction": "生产仓新增入库补货任务：R2从左下入库缓存区接收重载补货箱，R0先到B1横向货架面扫描空位，R1在PACK旁准备交接；随后R2到C2高位货架面完成补货，R0转到C1复核标签，三车经QC质检岛确认状态，最后回到PACK旁提交补货闭环结果。",
+  "env_info": "同一生产型仓库，不改变机器人动力学和动作空间，只改变横向货架交互区域、任务顺序和局部航点。该备用任务用于说明同仓库同类技能组合可复用该仓库checkpoint进行秒级部署推理。",
+  "start_positions": [[2.0, 2.2], [2.0, 3.0], [2.0, 3.8]],
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [4.4, 9.8],
+      "desc": "R0扫B1空位，R1准备PACK，R2接收入库补货箱",
+      "depends_on": [],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [7.1, 6.55], "1": [4.55, 9.8], "2": [2.4, 4.8]},
+      "shelf": "B1,PACK,IN",
+      "interaction": "prepare",
+      "service_s": 3
+    },
+    {
+      "id": 2,
+      "type": "ScanShelf",
+      "target": [7.1, 6.55],
+      "desc": "R0完成B1空位扫描并确认补货SKU",
+      "depends_on": [1],
+      "required_agents": [0],
+      "agent_targets": {"0": [7.1, 6.55], "1": [4.55, 9.8], "2": [2.4, 4.8]},
+      "shelf": "B1",
+      "interaction": "scan",
+      "service_s": 5
+    },
+    {
+      "id": 3,
+      "type": "Transfer",
+      "target": [4.55, 9.8],
+      "desc": "R1与R2在PACK旁完成补货箱交接确认",
+      "depends_on": [2],
+      "required_agents": [1, 2],
+      "agent_targets": {"0": [7.1, 6.55], "1": [4.55, 9.8], "2": [4.55, 10.4]},
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 5
+    },
+    {
+      "id": 4,
+      "type": "PickShelf",
+      "target": [12.9, 13.45],
+      "desc": "R2到C2高位货架面完成补货上架",
+      "depends_on": [3],
+      "required_agents": [1, 2],
+      "agent_targets": {"0": [7.1, 6.55], "1": [12.35, 13.45], "2": [12.9, 13.45]},
+      "shelf": "C2",
+      "interaction": "pick",
+      "service_s": 8
+    },
+    {
+      "id": 5,
+      "type": "ScanShelf",
+      "target": [7.1, 13.45],
+      "desc": "R0转到C1货架面复核补货标签",
+      "depends_on": [4],
+      "required_agents": [0],
+      "agent_targets": {"0": [7.1, 13.45], "1": [12.35, 13.45], "2": [12.9, 13.45]},
+      "shelf": "C1",
+      "interaction": "scan",
+      "service_s": 5
+    },
+    {
+      "id": 6,
+      "type": "QualityCheck",
+      "target": [15.45, 9.8],
+      "desc": "三车经QC质检岛确认补货状态",
+      "depends_on": [5],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [15.45, 9.2], "1": [15.45, 9.8], "2": [15.45, 10.4]},
+      "shelf": "QC",
+      "interaction": "scan",
+      "service_s": 6
+    },
+    {
+      "id": 7,
+      "type": "Report",
+      "target": [4.55, 9.8],
+      "desc": "三车回到PACK旁提交补货闭环结果",
+      "depends_on": [6],
+      "required_agents": [0, 1, 2],
+      "agent_targets": {"0": [4.55, 9.2], "1": [4.55, 9.8], "2": [4.55, 10.4]},
+      "shelf": "PACK",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ]
+}

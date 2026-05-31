@@ -1,0 +1,48 @@
+{
+  "instruction": "从起点出发，先去 A 区(3,3)领取空载容器，再到 B 区(16,4)检查低位货架；随后必须穿过多排货架通道前往 C 区(16,16)装载货物，再到 D 区(4,17)完成北侧复核；之后前往 E 区(18,8)进行异常巡检，最后返回 F 区(2,18)提交状态报告。全程需要保持多机器人协同、避开货架和打包台并按顺序完成。",
+  "env_info": "地图 20x20，存在多排仓储货架矩形障碍：S1=[(6.0,2.0),(7.2,8.4)]，S2=[(9.3,2.0),(10.7,7.5)]，S3=[(12.8,2.0),(14.0,8.4)]，S4=[(6.0,11.6),(7.2,18.0)]，S5=[(9.3,12.5),(10.7,18.0)]，S6=[(12.8,11.6),(14.0,18.0)]，PACK=[(9.0,9.0),(11.0,11.0)]。机器人需要保持至少 0.6m 安全裕度并沿货架通道绕行；当相邻目标的直线路径穿过货架或打包台时，需要加入绕行航点。",
+  "tasks": [
+    {
+      "id": 1,
+      "type": "Navigate",
+      "target": [3.0, 3.0],
+      "desc": "Collect empty container at A",
+      "depends_on": []
+    },
+    {
+      "id": 2,
+      "type": "Navigate",
+      "target": [16.0, 4.0],
+      "desc": "Inspect low shelf at B",
+      "depends_on": [1]
+    },
+    {
+      "id": 3,
+      "type": "Navigate",
+      "target": [16.0, 16.0],
+      "desc": "Load cargo at C",
+      "depends_on": [2]
+    },
+    {
+      "id": 4,
+      "type": "Navigate",
+      "target": [4.0, 17.0],
+      "desc": "North-side verification at D",
+      "depends_on": [3]
+    },
+    {
+      "id": 5,
+      "type": "Navigate",
+      "target": [18.0, 8.0],
+      "desc": "Exception patrol at E",
+      "depends_on": [4]
+    },
+    {
+      "id": 6,
+      "type": "Navigate",
+      "target": [2.0, 18.0],
+      "desc": "Submit status report at F",
+      "depends_on": [5]
+    }
+  ]
+}

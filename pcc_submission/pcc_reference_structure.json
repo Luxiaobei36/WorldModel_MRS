@@ -1,0 +1,88 @@
+{
+  "pages": [
+    {
+      "page": 1,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 2299,
+      "images": 0
+    },
+    {
+      "page": 2,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 2034,
+      "images": 0
+    },
+    {
+      "page": 3,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 2026,
+      "images": 0
+    },
+    {
+      "page": 4,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 1899,
+      "images": 0
+    },
+    {
+      "page": 5,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 1783,
+      "images": 1
+    },
+    {
+      "page": 6,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 1794,
+      "images": 1
+    },
+    {
+      "page": 7,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 971,
+      "images": 2
+    },
+    {
+      "page": 8,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 1562,
+      "images": 2
+    },
+    {
+      "page": 9,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 3645,
+      "images": 0
+    },
+    {
+      "page": 10,
+      "width": 595.25,
+      "height": 841.85,
+      "text_chars": 884,
+      "images": 0
+    }
+  ],
+  "page_count": 10,
+  "metadata": {
+    "format": "PDF 1.7",
+    "title": "",
+    "author": "微软用户",
+    "subject": "",
+    "keywords": "",
+    "creator": "WPS 文字",
+    "producer": "",
+    "creationDate": "D:20250529200224+12'02'",
+    "modDate": "D:20250529200224+12'02'",
+    "trapped": "",
+    "encryption": null
+  }
+}
