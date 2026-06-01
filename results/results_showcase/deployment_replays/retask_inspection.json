@@ -8633,6 +8633,6 @@
   "env_info": "同一 20x20 仓库地图，任务点落在货架可操作面、PACK 交接位和出库缓存区。演示阶段不重新训练强化学习模型，复用已训练 MAPPO checkpoint 做秒级部署推理，并经过物理安全层生成可执行轨迹。",
   "scenario_id": "retask_inspection",
   "scenario_name": "当前任务：S3货架协同出库",
-  "task_config_file": "showcase_retask_config.json",
+  "task_config_file": "configs/showcase_retask_config.json",
   "trained_results": "results_showcase"
 }

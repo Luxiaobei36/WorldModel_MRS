@@ -8808,6 +8808,6 @@
   "env_info": "同一 20x20 仓库地图，任务仍属于同类仓储导航调度分布，但包含货架取放、PACK 交接和三机器人协同提交。",
   "scenario_id": "backup_restock",
   "scenario_name": "备用任务二：紧急补货入库",
-  "task_config_file": "showcase_backup_restock_config.json",
+  "task_config_file": "configs/showcase_backup_restock_config.json",
   "trained_results": "results_showcase"
 }

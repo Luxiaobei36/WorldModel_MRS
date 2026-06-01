@@ -18723,6 +18723,6 @@
   "env_info": "20x20生产型仓库，包含横向货架排、中部十字主通道、PACK服务岛和QC质检岛。该任务用于展示机器人数量从3台扩展到5台后，MAPPO策略输入维度、集中式critic状态维度和部署轨迹随配置自动变化。",
   "scenario_id": "five_robot_sorting_wave",
   "scenario_name": "五机器人任务：多区分拣出库波次",
-  "task_config_file": "showcase_five_robot_config.json",
+  "task_config_file": "configs/showcase_five_robot_config.json",
   "trained_results": "results_demo_five_sorting"
 }

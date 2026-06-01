@@ -14541,6 +14541,6 @@
   "env_info": "通道型20x20仓库地图，五机器人补货复核任务用于展示机器人数量扩展后的协同分配和连续轨迹。",
   "scenario_id": "flow_five_restock_wave",
   "scenario_name": "通道仓五机器人任务：多货架补货复核波次",
-  "task_config_file": "showcase_flow_five_restock_config.json",
+  "task_config_file": "configs/showcase_flow_five_restock_config.json",
   "trained_results": "results_demo_flow_five_restock"
 }

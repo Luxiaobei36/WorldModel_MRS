@@ -17516,6 +17516,6 @@
   "env_info": "20x20生产型仓库，包含横向货架排、中部十字主通道、PACK服务岛和QC质检岛。该任务与五机器人分拣出库任务共享地图、机器人数量、动作空间和安全约束，只改变任务顺序、货架交互点和局部航点，用于控制变量比较。",
   "scenario_id": "five_robot_restock_audit",
   "scenario_name": "五机器人任务：入库补货与盘点复核",
-  "task_config_file": "showcase_five_robot_restock_config.json",
+  "task_config_file": "configs/showcase_five_robot_restock_config.json",
   "trained_results": "results_demo_five_restock"
 }

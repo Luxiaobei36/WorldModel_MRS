@@ -16832,6 +16832,6 @@
   "env_info": "通道型20x20仓库地图，五机器人任务仍属于同类仓储导航调度分布，但参与机器人数量从3台扩展到5台，需要使用五机器人checkpoint。",
   "scenario_id": "flow_five_inventory_wave",
   "scenario_name": "通道仓五机器人任务：跨货架盘点出库波次",
-  "task_config_file": "showcase_flow_five_inventory_config.json",
+  "task_config_file": "configs/showcase_flow_five_inventory_config.json",
   "trained_results": "results_demo_flow_five_inventory"
 }

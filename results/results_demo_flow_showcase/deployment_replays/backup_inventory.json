@@ -7477,6 +7477,6 @@
   "env_info": "同一 20x20 仓库地图，只改变货架交互点、交接点和任务顺序。演示直接复用已训练 MAPPO checkpoint，并由安全轨迹层约束可执行通道。",
   "scenario_id": "backup_inventory",
   "scenario_name": "备用任务一：跨货架库存复核",
-  "task_config_file": "showcase_backup_inventory_config.json",
+  "task_config_file": "configs/showcase_backup_inventory_config.json",
   "trained_results": "results_showcase"
 }

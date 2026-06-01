@@ -11380,6 +11380,6 @@
   "env_info": "同一生产型仓库，不改变机器人动力学和动作空间，只改变横向货架交互区域、任务顺序和局部航点。该备用任务用于说明同仓库同类技能组合可复用该仓库checkpoint进行秒级部署推理。",
   "scenario_id": "production_cycle",
   "scenario_name": "生产仓备用：入库补货闭环",
-  "task_config_file": "showcase_production_cycle_config.json",
+  "task_config_file": "configs/showcase_production_cycle_config.json",
   "trained_results": "results_production_showcase"
 }

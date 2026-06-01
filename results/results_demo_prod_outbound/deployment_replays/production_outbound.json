@@ -11025,6 +11025,6 @@
   "env_info": "20x20生产型仓库，包含横向货架排、中部十字主通道、左侧PACK服务岛和右侧QC质检岛。该任务用于展示换仓库后切换对应MAPPO checkpoint，而不是把原仓库模型直接用于新布局。",
   "scenario_id": "production_outbound",
   "scenario_name": "生产仓任务：质检后协同出库",
-  "task_config_file": "showcase_production_outbound_config.json",
+  "task_config_file": "configs/showcase_production_outbound_config.json",
   "trained_results": "results_demo_prod_outbound"
 }
