@@ -167,7 +167,7 @@ def plot_dag(out_dir, config):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--results", default="results")
+    parser.add_argument("--results", default="results/default")
     parser.add_argument("--out", default="figures")
     args = parser.parse_args()
 

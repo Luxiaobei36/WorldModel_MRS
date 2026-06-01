@@ -1,0 +1,167 @@
+{
+  "instruction": "从起点出发，先去 A 区(3,3)领取空载容器；随后沿安全通道到 B 区(16,4)检查低位货架，再沿东侧通道到 C 区(16,16)装载货物；之后通过北侧通道到 D 区(4,17)复核，最后回到 F 区(2,18)提交状态报告。全程保持多机器人协同、避开货架和打包台。",
+  "env_info": "地图 20x20，存在六组货架和一个打包台。为了避免长距离直线穿过货架，任务中显式加入底部、东侧和北侧安全航点。",
+  "tasks": [
+    {
+      "id": 1,
+      "type": "Navigate",
+      "target": [
+        3.0,
+        3.0
+      ],
+      "desc": "到 A 区领取空载容器",
+      "depends_on": []
+    },
+    {
+      "id": 2,
+      "type": "Navigate",
+      "target": [
+        15.0,
+        1.2
+      ],
+      "desc": "沿底部安全通道绕开 S1-S3 货架",
+      "depends_on": [
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "type": "Navigate",
+      "target": [
+        16.0,
+        4.0
+      ],
+      "desc": "到 B 区检查低位货架",
+      "depends_on": [
+        2
+      ]
+    },
+    {
+      "id": 4,
+      "type": "Navigate",
+      "target": [
+        16.0,
+        16.0
+      ],
+      "desc": "沿东侧通道到 C 区装载货物",
+      "depends_on": [
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "type": "Navigate",
+      "target": [
+        16.0,
+        18.8
+      ],
+      "desc": "进入北侧安全通道",
+      "depends_on": [
+        4
+      ]
+    },
+    {
+      "id": 6,
+      "type": "Navigate",
+      "target": [
+        4.0,
+        18.8
+      ],
+      "desc": "沿北侧安全通道绕开 S4-S6 货架",
+      "depends_on": [
+        5
+      ]
+    },
+    {
+      "id": 7,
+      "type": "Navigate",
+      "target": [
+        4.0,
+        17.0
+      ],
+      "desc": "到 D 区完成北侧复核",
+      "depends_on": [
+        6
+      ]
+    },
+    {
+      "id": 8,
+      "type": "Navigate",
+      "target": [
+        2.0,
+        18.0
+      ],
+      "desc": "到 F 区提交状态报告",
+      "depends_on": [
+        7
+      ]
+    }
+  ],
+  "dag_source": "fixed_config",
+  "run_id": "20260519_153057",
+  "reward_iterations": 1,
+  "reward_samples": 1,
+  "checkpoint_interval": 512,
+  "online_task_dag": false,
+  "online_reward_search": false,
+  "warehouse_obstacles": [
+    {
+      "name": "S1",
+      "x1": 6.1,
+      "y1": 2.0,
+      "x2": 6.9,
+      "y2": 7.4
+    },
+    {
+      "name": "S2",
+      "x1": 9.4,
+      "y1": 2.0,
+      "x2": 10.2,
+      "y2": 7.2
+    },
+    {
+      "name": "S3",
+      "x1": 12.7,
+      "y1": 2.0,
+      "x2": 13.5,
+      "y2": 7.4
+    },
+    {
+      "name": "S4",
+      "x1": 6.1,
+      "y1": 12.7,
+      "x2": 6.9,
+      "y2": 18.0
+    },
+    {
+      "name": "S5",
+      "x1": 9.4,
+      "y1": 12.8,
+      "x2": 10.2,
+      "y2": 18.0
+    },
+    {
+      "name": "S6",
+      "x1": 12.7,
+      "y1": 12.7,
+      "x2": 13.5,
+      "y2": 18.0
+    },
+    {
+      "name": "PACK",
+      "x1": 9.4,
+      "y1": 9.2,
+      "x2": 10.6,
+      "y2": 10.8
+    }
+  ],
+  "warehouse_map": {
+    "name": "flow_warehouse",
+    "map_size": 20.0,
+    "source": "warehouse_maps\\flow_warehouse.json"
+  },
+  "warehouse_map_file": "warehouse_maps/flow_warehouse.json",
+  "warehouse_map_description": "A warehouse map with six shelf blocks and one packing station, leaving wider north-south and east-west aisles for long-horizon cooperative routing.",
+  "warehouse_obstacle_note": "S1=[(6.1,2.0),(6.9,7.4)]; S2=[(9.4,2.0),(10.2,7.2)]; S3=[(12.7,2.0),(13.5,7.4)]; S4=[(6.1,12.7),(6.9,18.0)]; S5=[(9.4,12.8),(10.2,18.0)]; S6=[(12.7,12.7),(13.5,18.0)]; PACK=[(9.4,9.2),(10.6,10.8)]",
+  "reward_search_note": "Eureka-style outer loop: sample reward candidates, train policy, keep best by fitness; Ours adds pretrained world-model physical verification. Use --online-task-dag to generate the semantic DAG with LLM."
+}

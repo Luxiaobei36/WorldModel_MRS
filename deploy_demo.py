@@ -386,9 +386,9 @@ def run_deployment_replay(
 def main():
     parser = argparse.ArgumentParser(description="Run fast deployment replay from trained MAPPO checkpoints.")
     parser.add_argument("--config", default="showcase_task_config.json", help="task config to execute")
-    parser.add_argument("--trained-results", default="results_showcase", help="results dir containing trained checkpoint paths")
+    parser.add_argument("--trained-results", default="results/results_showcase", help="results dir containing trained checkpoint paths")
     parser.add_argument("--method", default="Ours", help="method whose checkpoints are reused")
-    parser.add_argument("--out", default="results_showcase/deployment_replay.json")
+    parser.add_argument("--out", default="results/results_showcase/deployment_replay.json")
     parser.add_argument("--warehouse-map", help="warehouse map JSON")
     parser.add_argument("--max-steps-per-task", type=int, default=220)
     parser.add_argument("--policy-weight", type=float, default=0.35)

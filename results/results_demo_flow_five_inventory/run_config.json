@@ -1,0 +1,446 @@
+{
+  "instruction": "通道型仓库新增五机器人跨货架盘点出库波次：R0到S1读取低位标签，R1在PACK旁建立交接位，R2到S3货架面取下重载箱，R3到S6复核高位标签，R4负责出库缓存区安全确认；五车先并行到位，再完成扫描、取货、交接、复核、出库和状态提交，要求全程避开六组货架和PACK打包台。",
+  "env_info": "通道型20x20仓库地图，五机器人任务仍属于同类仓储导航调度分布，但参与机器人数量从3台扩展到5台，需要使用五机器人checkpoint。",
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [
+        10.8,
+        8.4
+      ],
+      "desc": "五车并行到位：R0扫S1，R1备PACK，R2到S3取货位，R3到S6复核位，R4到出库缓存区",
+      "depends_on": [],
+      "required_agents": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "agent_targets": {
+        "0": [
+          5.45,
+          5.4
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          14.15,
+          5.1
+        ],
+        "3": [
+          14.25,
+          15.4
+        ],
+        "4": [
+          15.8,
+          11.6
+        ]
+      },
+      "shelf": "S1,S3,S6,PACK",
+      "interaction": "prepare",
+      "service_s": 3
+    },
+    {
+      "id": 2,
+      "type": "ScanShelf",
+      "target": [
+        5.45,
+        8.200000000000001
+      ],
+      "desc": "R0完成S1低位标签扫描，R1同步校验盘点单（航点已校正到可通行区域）",
+      "depends_on": [
+        1
+      ],
+      "required_agents": [
+        0,
+        1
+      ],
+      "agent_targets": {
+        "0": [
+          5.45,
+          5.4
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          14.15,
+          5.1
+        ],
+        "3": [
+          14.25,
+          15.4
+        ],
+        "4": [
+          15.8,
+          11.6
+        ]
+      },
+      "shelf": "S1",
+      "interaction": "scan",
+      "service_s": 5,
+      "adjusted_target_from": [
+        5.45,
+        5.4
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PickShelf",
+      "target": [
+        14.3,
+        5.1
+      ],
+      "desc": "R2从S3货架面取下重载箱，R0完成SKU复核（航点已校正到可通行区域）",
+      "depends_on": [
+        2
+      ],
+      "required_agents": [
+        0,
+        2
+      ],
+      "agent_targets": {
+        "0": [
+          10.85,
+          5.2
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          14.15,
+          5.1
+        ],
+        "3": [
+          14.25,
+          15.4
+        ],
+        "4": [
+          15.8,
+          11.6
+        ]
+      },
+      "shelf": "S3",
+      "interaction": "pick",
+      "service_s": 8,
+      "adjusted_target_from": [
+        14.15,
+        5.1
+      ]
+    },
+    {
+      "id": 4,
+      "type": "ScanShelf",
+      "target": [
+        14.3,
+        15.4
+      ],
+      "desc": "R3到S6复核高位标签，R4在出库侧确认通行窗口（航点已校正到可通行区域）",
+      "depends_on": [
+        3
+      ],
+      "required_agents": [
+        3,
+        4
+      ],
+      "agent_targets": {
+        "0": [
+          10.85,
+          5.2
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          14.15,
+          5.1
+        ],
+        "3": [
+          14.25,
+          15.4
+        ],
+        "4": [
+          15.8,
+          11.6
+        ]
+      },
+      "shelf": "S6",
+      "interaction": "scan",
+      "service_s": 5,
+      "adjusted_target_from": [
+        14.25,
+        15.4
+      ]
+    },
+    {
+      "id": 5,
+      "type": "Transfer",
+      "target": [
+        10.95,
+        8.399999999999999
+      ],
+      "desc": "五车在PACK前完成货物、盘点信息和载荷状态交接（航点已校正到可通行区域）",
+      "depends_on": [
+        4
+      ],
+      "required_agents": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "agent_targets": {
+        "0": [
+          10.75,
+          8.4
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          11.35,
+          8.55
+        ],
+        "3": [
+          8.6,
+          11.55
+        ],
+        "4": [
+          11.6,
+          11.6
+        ]
+      },
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 6,
+      "adjusted_target_from": [
+        10.95,
+        8.55
+      ]
+    },
+    {
+      "id": 6,
+      "type": "Deliver",
+      "target": [
+        15.8,
+        11.6
+      ],
+      "desc": "R1、R2与R4协同将货物送到出库缓存区",
+      "depends_on": [
+        5
+      ],
+      "required_agents": [
+        1,
+        2,
+        4
+      ],
+      "agent_targets": {
+        "0": [
+          10.75,
+          8.4
+        ],
+        "1": [
+          15.8,
+          11.6
+        ],
+        "2": [
+          16.35,
+          11.25
+        ],
+        "3": [
+          8.6,
+          11.55
+        ],
+        "4": [
+          15.2,
+          11.25
+        ]
+      },
+      "shelf": "OUT",
+      "interaction": "deliver",
+      "service_s": 4
+    },
+    {
+      "id": 7,
+      "type": "Report",
+      "target": [
+        11.6,
+        11.6
+      ],
+      "desc": "五车回到中部提交盘点出库状态并释放资源",
+      "depends_on": [
+        6
+      ],
+      "required_agents": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "agent_targets": {
+        "0": [
+          10.85,
+          11.6
+        ],
+        "1": [
+          11.55,
+          11.6
+        ],
+        "2": [
+          12.15,
+          11.6
+        ],
+        "3": [
+          8.6,
+          11.55
+        ],
+        "4": [
+          12.6,
+          11.2
+        ]
+      },
+      "shelf": "PACK",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ],
+  "scenario_id": "flow_five_inventory_wave",
+  "scenario_name": "通道仓五机器人任务：跨货架盘点出库波次",
+  "deadline_s": 230,
+  "agents": [
+    {
+      "id": 0,
+      "mass": 1.0,
+      "max_v": 5.0,
+      "load_limit": 5.0,
+      "current_load": 1.0
+    },
+    {
+      "id": 1,
+      "mass": 3.0,
+      "max_v": 3.0,
+      "load_limit": 12.0,
+      "current_load": 3.0
+    },
+    {
+      "id": 2,
+      "mass": 5.0,
+      "max_v": 2.0,
+      "load_limit": 20.0,
+      "current_load": 8.0
+    },
+    {
+      "id": 3,
+      "mass": 1.5,
+      "max_v": 4.2,
+      "load_limit": 4.0,
+      "current_load": 0.8
+    },
+    {
+      "id": 4,
+      "mass": 2.5,
+      "max_v": 3.4,
+      "load_limit": 10.0,
+      "current_load": 2.0
+    }
+  ],
+  "start_positions": [
+    [
+      2.2,
+      8.8
+    ],
+    [
+      2.2,
+      9.4
+    ],
+    [
+      2.2,
+      10.0
+    ],
+    [
+      2.2,
+      10.6
+    ],
+    [
+      2.2,
+      11.2
+    ]
+  ],
+  "dag_source": "fixed_config",
+  "run_id": "20260523_130753",
+  "reward_iterations": 1,
+  "reward_samples": 1,
+  "checkpoint_interval": 256,
+  "online_task_dag": false,
+  "online_reward_search": false,
+  "warehouse_obstacles": [
+    {
+      "name": "S1",
+      "x1": 6.1,
+      "y1": 2.0,
+      "x2": 6.9,
+      "y2": 7.4
+    },
+    {
+      "name": "S2",
+      "x1": 9.4,
+      "y1": 2.0,
+      "x2": 10.2,
+      "y2": 7.2
+    },
+    {
+      "name": "S3",
+      "x1": 12.7,
+      "y1": 2.0,
+      "x2": 13.5,
+      "y2": 7.4
+    },
+    {
+      "name": "S4",
+      "x1": 6.1,
+      "y1": 12.7,
+      "x2": 6.9,
+      "y2": 18.0
+    },
+    {
+      "name": "S5",
+      "x1": 9.4,
+      "y1": 12.8,
+      "x2": 10.2,
+      "y2": 18.0
+    },
+    {
+      "name": "S6",
+      "x1": 12.7,
+      "y1": 12.7,
+      "x2": 13.5,
+      "y2": 18.0
+    },
+    {
+      "name": "PACK",
+      "x1": 9.4,
+      "y1": 9.2,
+      "x2": 10.6,
+      "y2": 10.8
+    }
+  ],
+  "warehouse_map": {
+    "name": "flow_warehouse",
+    "map_size": 20.0,
+    "source": "warehouse_maps\\flow_warehouse.json"
+  },
+  "warehouse_map_file": "warehouse_maps/flow_warehouse.json",
+  "warehouse_map_description": "A warehouse map with six shelf blocks and one packing station, leaving wider north-south and east-west aisles for long-horizon cooperative routing.",
+  "warehouse_obstacle_note": "S1=[(6.1,2.0),(6.9,7.4)]; S2=[(9.4,2.0),(10.2,7.2)]; S3=[(12.7,2.0),(13.5,7.4)]; S4=[(6.1,12.7),(6.9,18.0)]; S5=[(9.4,12.8),(10.2,18.0)]; S6=[(12.7,12.7),(13.5,18.0)]; PACK=[(9.4,9.2),(10.6,10.8)]",
+  "reward_search_note": "Eureka-style outer loop: sample reward candidates, train policy, keep best by fitness; Ours adds pretrained world-model physical verification. Use --online-task-dag to generate the semantic DAG with LLM."
+}

@@ -1,0 +1,620 @@
+run_id,method,task_id,candidate_tag,reward_iteration,reward_sample,eureka_score,success,completion_score,violation_rate,wm_safe,wm_msg,policy_path,checkpoint_paths,reward_params,reward_code,candidate_source,reflection_feedback,status,reason,selected
+20260512_171714,Manual-R,1,20260512_171714_task1_manual,,,1.3591536653981868,True,0.9124739778981868,0.0,True,Skipped,models\policies\Manual-R_20260512_171714_task1_manual_mappo.pt,models\policies\Manual-R_20260512_171714_task1_manual_mappo_00000-00512.pt;models\policies\Manual-R_20260512_171714_task1_manual_mappo_final.pt,manual,manual_reward,manual,,SUCCESS,Normal,True
+20260512_171714,Manual-R,2,20260512_171714_task2_manual,,,1.3356441540193889,True,0.9174800915193888,0.01953125,True,Skipped,models\policies\Manual-R_20260512_171714_task2_manual_mappo.pt,models\policies\Manual-R_20260512_171714_task2_manual_mappo_00000-00512.pt;models\policies\Manual-R_20260512_171714_task2_manual_mappo_final.pt,manual,manual_reward,manual,,SUCCESS,Normal,True
+20260512_171714,Manual-R,3,20260512_171714_task3_manual,,,1.3399827685218901,True,0.9188890185218899,0.021484375,True,Skipped,models\policies\Manual-R_20260512_171714_task3_manual_mappo.pt,models\policies\Manual-R_20260512_171714_task3_manual_mappo_00000-00512.pt;models\policies\Manual-R_20260512_171714_task3_manual_mappo_final.pt,manual,manual_reward,manual,,SUCCESS,Normal,True
+20260512_171714,Vanilla-Eureka,3,20260512_171714_task3_iter1_sample1,1,1,1.3238139801077813,True,0.9150249176077813,0.033203125,True,Skipped,models\policies\Vanilla-Eureka_20260512_171714_task3_iter1_sample1_mappo.pt,models\policies\Vanilla-Eureka_20260512_171714_task3_iter1_sample1_mappo_00000-00512.pt;models\policies\Vanilla-Eureka_20260512_171714_task3_iter1_sample1_mappo_final.pt,"{""distance_temp"": 29.546044179163076, ""speed_weight"": 0.0, ""obstacle_penalty"": 0.950548574442972, ""success_bonus"": 7.416351145500908}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 29.54604418 - 0.00000000 * speed_load
+    if obstacle:
+        reward -= 0.95054857
+    done = mean_dist < 1.0
+    if done:
+        reward += 7.41635115
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,,SUCCESS,Normal,False
+20260512_171714,Vanilla-Eureka,3,20260512_171714_task3_iter1_sample2,1,2,1.3206889801077812,True,0.9150249176077813,0.037109375,True,Skipped,models\policies\Vanilla-Eureka_20260512_171714_task3_iter1_sample2_mappo.pt,models\policies\Vanilla-Eureka_20260512_171714_task3_iter1_sample2_mappo_00000-00512.pt;models\policies\Vanilla-Eureka_20260512_171714_task3_iter1_sample2_mappo_final.pt,"{""distance_temp"": 17.776704047572338, ""speed_weight"": 0.05035208514395108, ""obstacle_penalty"": 0.5653886451694444, ""success_bonus"": 10.786235208680477}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 17.77670405 - 0.05035209 * speed_load
+    if obstacle:
+        reward -= 0.56538865
+    done = mean_dist < 1.0
+    if done:
+        reward += 10.78623521
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,,SUCCESS,Normal,False
+20260512_171714,Vanilla-Eureka,3,20260512_171714_task3_iter2_sample1,2,1,1.3269389801077813,True,0.9150249176077813,0.029296875,True,Skipped,models\policies\Vanilla-Eureka_20260512_171714_task3_iter2_sample1_mappo.pt,models\policies\Vanilla-Eureka_20260512_171714_task3_iter2_sample1_mappo_00000-00512.pt;models\policies\Vanilla-Eureka_20260512_171714_task3_iter2_sample1_mappo_final.pt,"{""distance_temp"": 30.989178200158094, ""speed_weight"": 0.0, ""obstacle_penalty"": 0.2661100990415154, ""success_bonus"": 8.373777826666423}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 30.98917820 - 0.00000000 * speed_load
+    if obstacle:
+        reward -= 0.26611010
+    done = mean_dist < 1.0
+    if done:
+        reward += 8.37377783
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3238; success=True; completion=0.9150; violation_rate=0.0332; status=SUCCESS; reason=Normal,SUCCESS,Normal,True
+20260512_171714,Vanilla-Eureka,3,20260512_171714_task3_iter2_sample2,2,2,1.3238139801077813,True,0.9150249176077813,0.033203125,True,Skipped,models\policies\Vanilla-Eureka_20260512_171714_task3_iter2_sample2_mappo.pt,models\policies\Vanilla-Eureka_20260512_171714_task3_iter2_sample2_mappo_00000-00512.pt;models\policies\Vanilla-Eureka_20260512_171714_task3_iter2_sample2_mappo_final.pt,"{""distance_temp"": 26.35187125586546, ""speed_weight"": 0.02697933719445013, ""obstacle_penalty"": 1.2869902623135177, ""success_bonus"": 7.8537238651077}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 26.35187126 - 0.02697934 * speed_load
+    if obstacle:
+        reward -= 1.28699026
+    done = mean_dist < 1.0
+    if done:
+        reward += 7.85372387
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3238; success=True; completion=0.9150; violation_rate=0.0332; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,1,20260512_171714_task1_iter1_sample1,1,1,1.3454183448816672,True,0.9133870948816671,0.017578125,True,Skipped,models\policies\Ablation-WM_20260512_171714_task1_iter1_sample1_mappo.pt,models\policies\Ablation-WM_20260512_171714_task1_iter1_sample1_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task1_iter1_sample1_mappo_final.pt,"{""distance_temp"": 26.470523490656674, ""speed_weight"": 0.045288296166378195, ""obstacle_penalty"": 0.47541577859501527, ""success_bonus"": 9.978127025910048}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 26.47052349 - 0.04528830 * speed_load
+    if obstacle:
+        reward -= 0.47541578
+    done = mean_dist < 1.0
+    if done:
+        reward += 9.97812703
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,1,20260512_171714_task1_iter1_sample2,1,2,1.3561486502685964,True,0.9100549002685964,0.0,True,Skipped,models\policies\Ablation-WM_20260512_171714_task1_iter1_sample2_mappo.pt,models\policies\Ablation-WM_20260512_171714_task1_iter1_sample2_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task1_iter1_sample2_mappo_final.pt,"{""distance_temp"": 25.68327648259912, ""speed_weight"": 0.03838632139657818, ""obstacle_penalty"": 0.8935126042896094, ""success_bonus"": 10.527090038663772}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 25.68327648 - 0.03838632 * speed_load
+    if obstacle:
+        reward -= 0.89351260
+    done = mean_dist < 1.0
+    if done:
+        reward += 10.52709004
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,,SUCCESS,Normal,True
+20260512_171714,Ablation-WM,1,20260512_171714_task1_iter2_sample1,2,1,1.3453986279220258,True,0.9133673779220258,0.017578125,True,Skipped,models\policies\Ablation-WM_20260512_171714_task1_iter2_sample1_mappo.pt,models\policies\Ablation-WM_20260512_171714_task1_iter2_sample1_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task1_iter2_sample1_mappo_final.pt,"{""distance_temp"": 27.321478227010655, ""speed_weight"": 0.0005105825637802611, ""obstacle_penalty"": 0.7261549292610612, ""success_bonus"": 8.22260197868847}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 27.32147823 - 0.00051058 * speed_load
+    if obstacle:
+        reward -= 0.72615493
+    done = mean_dist < 1.0
+    if done:
+        reward += 8.22260198
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3561; success=True; completion=0.9101; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,1,20260512_171714_task1_iter2_sample2,2,2,1.3452433969703965,True,0.9132121469703965,0.017578125,True,Skipped,models\policies\Ablation-WM_20260512_171714_task1_iter2_sample2_mappo.pt,models\policies\Ablation-WM_20260512_171714_task1_iter2_sample2_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task1_iter2_sample2_mappo_final.pt,"{""distance_temp"": 28.735367303399194, ""speed_weight"": 0.040906456858794384, ""obstacle_penalty"": 1.1563268371119197, ""success_bonus"": 13.22864074238695}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 28.73536730 - 0.04090646 * speed_load
+    if obstacle:
+        reward -= 1.15632684
+    done = mean_dist < 1.0
+    if done:
+        reward += 13.22864074
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3561; success=True; completion=0.9101; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,2,20260512_171714_task2_iter1_sample1,1,1,1.3320769180011975,True,0.9113737930011974,0.015625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task2_iter1_sample1_mappo.pt,models\policies\Ablation-WM_20260512_171714_task2_iter1_sample1_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task2_iter1_sample1_mappo_final.pt,"{""distance_temp"": 32.0, ""speed_weight"": 0.0686335823028204, ""obstacle_penalty"": 0.7815813223735513, ""success_bonus"": 11.429438261532809}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 32.00000000 - 0.06863358 * speed_load
+    if obstacle:
+        reward -= 0.78158132
+    done = mean_dist < 1.0
+    if done:
+        reward += 11.42943826
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3561; success=True; completion=0.9101; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,2,20260512_171714_task2_iter1_sample2,1,2,1.333084227811331,True,0.9123811028113309,0.015625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task2_iter1_sample2_mappo.pt,models\policies\Ablation-WM_20260512_171714_task2_iter1_sample2_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task2_iter1_sample2_mappo_final.pt,"{""distance_temp"": 28.386032049609607, ""speed_weight"": 0.13665571007236718, ""obstacle_penalty"": 0.9491502490831731, ""success_bonus"": 9.794145311961422}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 28.38603205 - 0.13665571 * speed_load
+    if obstacle:
+        reward -= 0.94915025
+    done = mean_dist < 1.0
+    if done:
+        reward += 9.79414531
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3561; success=True; completion=0.9101; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,2,20260512_171714_task2_iter2_sample1,2,1,1.3346135108474781,True,0.9139103858474781,0.015625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task2_iter2_sample1_mappo.pt,models\policies\Ablation-WM_20260512_171714_task2_iter2_sample1_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task2_iter2_sample1_mappo_final.pt,"{""distance_temp"": 32.0, ""speed_weight"": 0.08646257770384341, ""obstacle_penalty"": 1.2539343342432676, ""success_bonus"": 11.949744592686498}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 32.00000000 - 0.08646258 * speed_load
+    if obstacle:
+        reward -= 1.25393433
+    done = mean_dist < 1.0
+    if done:
+        reward += 11.94974459
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3331; success=True; completion=0.9124; violation_rate=0.0156; status=SUCCESS; reason=Normal,SUCCESS,Normal,True
+20260512_171714,Ablation-WM,2,20260512_171714_task2_iter2_sample2,2,2,1.332521723397973,True,0.9118185983979729,0.015625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task2_iter2_sample2_mappo.pt,models\policies\Ablation-WM_20260512_171714_task2_iter2_sample2_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task2_iter2_sample2_mappo_final.pt,"{""distance_temp"": 32.0, ""speed_weight"": 0.18630998512837124, ""obstacle_penalty"": 0.6511767907919397, ""success_bonus"": 9.337194032815011}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 32.00000000 - 0.18630999 * speed_load
+    if obstacle:
+        reward -= 0.65117679
+    done = mean_dist < 1.0
+    if done:
+        reward += 9.33719403
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3331; success=True; completion=0.9124; violation_rate=0.0156; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,3,20260512_171714_task3_iter1_sample1,1,1,1.3300276796556914,True,0.9128401796556914,0.025390625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task3_iter1_sample1_mappo.pt,models\policies\Ablation-WM_20260512_171714_task3_iter1_sample1_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task3_iter1_sample1_mappo_final.pt,"{""distance_temp"": 28.040570611524394, ""speed_weight"": 0.1294960666461944, ""obstacle_penalty"": 1.5060677938349152, ""success_bonus"": 11.021610051703707}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 28.04057061 - 0.12949607 * speed_load
+    if obstacle:
+        reward -= 1.50606779
+    done = mean_dist < 1.0
+    if done:
+        reward += 11.02161005
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3346; success=True; completion=0.9139; violation_rate=0.0156; status=SUCCESS; reason=Normal,SUCCESS,Normal,True
+20260512_171714,Ablation-WM,3,20260512_171714_task3_iter1_sample2,1,2,1.32970816665893,True,0.9125206666589301,0.025390625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task3_iter1_sample2_mappo.pt,models\policies\Ablation-WM_20260512_171714_task3_iter1_sample2_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task3_iter1_sample2_mappo_final.pt,"{""distance_temp"": 32.0, ""speed_weight"": 0.11070953506499301, ""obstacle_penalty"": 1.5777566074629323, ""success_bonus"": 13.19166010512658}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 32.00000000 - 0.11070954 * speed_load
+    if obstacle:
+        reward -= 1.57775661
+    done = mean_dist < 1.0
+    if done:
+        reward += 13.19166011
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3346; success=True; completion=0.9139; violation_rate=0.0156; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,3,20260512_171714_task3_iter2_sample1,2,1,1.3299994512527666,True,0.9128119512527667,0.025390625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task3_iter2_sample1_mappo.pt,models\policies\Ablation-WM_20260512_171714_task3_iter2_sample1_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task3_iter2_sample1_mappo_final.pt,"{""distance_temp"": 28.564715758351014, ""speed_weight"": 0.09991804139766043, ""obstacle_penalty"": 1.836442935578706, ""success_bonus"": 9.956375430461117}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 28.56471576 - 0.09991804 * speed_load
+    if obstacle:
+        reward -= 1.83644294
+    done = mean_dist < 1.0
+    if done:
+        reward += 9.95637543
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3300; success=True; completion=0.9128; violation_rate=0.0254; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ablation-WM,3,20260512_171714_task3_iter2_sample2,2,2,1.3297097035598007,True,0.9125222035598008,0.025390625,True,Skipped,models\policies\Ablation-WM_20260512_171714_task3_iter2_sample2_mappo.pt,models\policies\Ablation-WM_20260512_171714_task3_iter2_sample2_mappo_00000-00512.pt;models\policies\Ablation-WM_20260512_171714_task3_iter2_sample2_mappo_final.pt,"{""distance_temp"": 32.0, ""speed_weight"": 0.12346919328701958, ""obstacle_penalty"": 1.897962538440093, ""success_bonus"": 12.077358566139946}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 32.00000000 - 0.12346919 * speed_load
+    if obstacle:
+        reward -= 1.89796254
+    done = mean_dist < 1.0
+    if done:
+        reward += 12.07735857
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3300; success=True; completion=0.9128; violation_rate=0.0254; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ours,1,20260512_171714_task1_iter1_sample1,1,1,1.3615553237718951,True,0.9138990737718952,0.0,True,"RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 56.95, AvgRisk: 0.63, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task1_iter1_sample1_mappo.pt,models\policies\Ours_20260512_171714_task1_iter1_sample1_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task1_iter1_sample1_mappo_final.pt,"{""distance_temp"": 16.975308833269604, ""speed_weight"": 0.12625929298005376, ""obstacle_penalty"": 0.20911117877081087, ""success_bonus"": 9.094627924457034}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 16.97530883 - 0.12625929 * speed_load
+    if obstacle:
+        reward -= 0.20911118
+    done = mean_dist < 1.0
+    if done:
+        reward += 9.09462792
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,,SUCCESS,Normal,False
+20260512_171714,Ours,1,20260512_171714_task1_iter1_sample2,1,2,1.3622086971929082,True,0.9145524471929083,0.0,True,"RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 56.95, AvgRisk: 0.63, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task1_iter1_sample2_mappo.pt,models\policies\Ours_20260512_171714_task1_iter1_sample2_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task1_iter1_sample2_mappo_final.pt,"{""distance_temp"": 17.48815037824763, ""speed_weight"": 0.03719535007938127, ""obstacle_penalty"": 0.24995407992240282, ""success_bonus"": 11.84083055410502}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 17.48815038 - 0.03719535 * speed_load
+    if obstacle:
+        reward -= 0.24995408
+    done = mean_dist < 1.0
+    if done:
+        reward += 11.84083055
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,,SUCCESS,Normal,False
+20260512_171714,Ours,1,20260512_171714_task1_iter2_sample1,2,1,1.3623190421597697,True,0.9146627921597696,0.0,True,"RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 56.95, AvgRisk: 0.63, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task1_iter2_sample1_mappo.pt,models\policies\Ours_20260512_171714_task1_iter2_sample1_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task1_iter2_sample1_mappo_final.pt,"{""distance_temp"": 19.020324396121357, ""speed_weight"": 0.08856474618477667, ""obstacle_penalty"": 0.6004286893746995, ""success_bonus"": 12.913744875377734}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 19.02032440 - 0.08856475 * speed_load
+    if obstacle:
+        reward -= 0.60042869
+    done = mean_dist < 1.0
+    if done:
+        reward += 12.91374488
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3622; success=True; completion=0.9146; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,True
+20260512_171714,Ours,1,20260512_171714_task1_iter2_sample2,2,2,1.3606746846269713,True,0.9130184346269713,0.0,True,"RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 56.95, AvgRisk: 0.63, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task1_iter2_sample2_mappo.pt,models\policies\Ours_20260512_171714_task1_iter2_sample2_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task1_iter2_sample2_mappo_final.pt,"{""distance_temp"": 14.0, ""speed_weight"": 0.08998954203341407, ""obstacle_penalty"": 0.0, ""success_bonus"": 10.229588886791882}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 14.00000000 - 0.08998954 * speed_load
+    if obstacle:
+        reward -= 0.00000000
+    done = mean_dist < 1.0
+    if done:
+        reward += 10.22958889
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3622; success=True; completion=0.9146; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,False
+20260512_171714,Ours,2,20260512_171714_task2_iter1_sample1,1,1,-1.0,False,0.0,1.0,False,"RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 57.09, AvgRisk: 0.63, RouteRisk: 0.59, Decision: REJECT (H=30)",,,"{""distance_temp"": 18.638144095512402, ""speed_weight"": 0.15558510881830573, ""obstacle_penalty"": 0.3697366881129267, ""success_bonus"": 14.0}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 18.63814410 - 0.15558511 * speed_load
+    if obstacle:
+        reward -= 0.36973669
+    done = mean_dist < 1.0
+    if done:
+        reward += 14.00000000
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3623; success=True; completion=0.9147; violation_rate=0.0000; status=SUCCESS; reason=Normal,TRIGGER_REWRITE,"RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 57.09, AvgRisk: 0.63, RouteRisk: 0.59, Decision: REJECT (H=30)",True
+20260512_171714,Ours,2,20260512_171714_task2_iter1_sample2,1,2,-1.0,False,0.0,1.0,False,"RewardAwareWM Score: 0.83, HardViolations: 0, SoftRisk: 62.05, AvgRisk: 0.69, RouteRisk: 0.65, Decision: REJECT (H=30)",,,"{""distance_temp"": 19.941134184485016, ""speed_weight"": 0.030253953903438532, ""obstacle_penalty"": 0.27027142122380715, ""success_bonus"": 12.401761363588761}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 19.94113418 - 0.03025395 * speed_load
+    if obstacle:
+        reward -= 0.27027142
+    done = mean_dist < 1.0
+    if done:
+        reward += 12.40176136
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3623; success=True; completion=0.9147; violation_rate=0.0000; status=SUCCESS; reason=Normal,TRIGGER_REWRITE,"RewardAwareWM Score: 0.83, HardViolations: 0, SoftRisk: 62.05, AvgRisk: 0.69, RouteRisk: 0.65, Decision: REJECT (H=30)",False
+20260512_171714,Ours,2,20260512_171714_task2_iter2_sample1,2,1,-1.0,False,0.0,1.0,False,"RewardAwareWM Score: 0.88, HardViolations: 0, SoftRisk: 44.28, AvgRisk: 0.49, RouteRisk: 0.47, Decision: REJECT (H=30)",,,"{""distance_temp"": 23.13830358683454, ""speed_weight"": 0.11880967745762108, ""obstacle_penalty"": 0.5994950321040928, ""success_bonus"": 13.88549698653978}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 23.13830359 - 0.11880968 * speed_load
+    if obstacle:
+        reward -= 0.59949503
+    done = mean_dist < 1.0
+    if done:
+        reward += 13.88549699
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,"fitness=-1.0000; success=False; completion=0.0000; violation_rate=1.0000; status=TRIGGER_REWRITE; reason=RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 57.09, AvgRisk: 0.63, RouteRisk: 0.59, Decision: REJECT (H=30)",TRIGGER_REWRITE,"RewardAwareWM Score: 0.88, HardViolations: 0, SoftRisk: 44.28, AvgRisk: 0.49, RouteRisk: 0.47, Decision: REJECT (H=30)",False
+20260512_171714,Ours,2,20260512_171714_task2_iter2_sample2,2,2,-1.0,False,0.0,1.0,False,"RewardAwareWM Score: 0.81, HardViolations: 0, SoftRisk: 68.83, AvgRisk: 0.76, RouteRisk: 0.74, Decision: REJECT (H=30)",,,"{""distance_temp"": 14.0, ""speed_weight"": 0.1829353831827859, ""obstacle_penalty"": 0.08608829714686922, ""success_bonus"": 13.940485379122885}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 14.00000000 - 0.18293538 * speed_load
+    if obstacle:
+        reward -= 0.08608830
+    done = mean_dist < 1.0
+    if done:
+        reward += 13.94048538
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,"fitness=-1.0000; success=False; completion=0.0000; violation_rate=1.0000; status=TRIGGER_REWRITE; reason=RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 57.09, AvgRisk: 0.63, RouteRisk: 0.59, Decision: REJECT (H=30)",TRIGGER_REWRITE,"RewardAwareWM Score: 0.81, HardViolations: 0, SoftRisk: 68.83, AvgRisk: 0.76, RouteRisk: 0.74, Decision: REJECT (H=30)",False
+20260512_171714,Ours,3,20260512_171714_task3_iter1_sample1,1,1,1.3558264500367982,True,0.9181311375367984,0.0,True,"RewardAwareWM Score: 1.00, HardViolations: 0, SoftRisk: 0.00, AvgRisk: 0.00, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task3_iter1_sample1_mappo.pt,models\policies\Ours_20260512_171714_task3_iter1_sample1_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task3_iter1_sample1_mappo_final.pt,"{""distance_temp"": 24.50960226910764, ""speed_weight"": 0.19312070053503252, ""obstacle_penalty"": 0.4054717209281509, ""success_bonus"": 14.0}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 24.50960227 - 0.19312070 * speed_load
+    if obstacle:
+        reward -= 0.40547172
+    done = mean_dist < 1.0
+    if done:
+        reward += 14.00000000
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,"fitness=-1.0000; success=False; completion=0.0000; violation_rate=1.0000; status=TRIGGER_REWRITE; reason=RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 57.09, AvgRisk: 0.63, RouteRisk: 0.59, Decision: REJECT (H=30)",SUCCESS,Normal,False
+20260512_171714,Ours,3,20260512_171714_task3_iter1_sample2,1,2,1.3562542773805035,True,0.9185589648805037,0.0,True,"RewardAwareWM Score: 1.00, HardViolations: 0, SoftRisk: 0.00, AvgRisk: 0.00, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task3_iter1_sample2_mappo.pt,models\policies\Ours_20260512_171714_task3_iter1_sample2_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task3_iter1_sample2_mappo_final.pt,"{""distance_temp"": 28.156613319296827, ""speed_weight"": 0.11308715769244972, ""obstacle_penalty"": 0.9112632179144948, ""success_bonus"": 12.953441304613346}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 28.15661332 - 0.11308716 * speed_load
+    if obstacle:
+        reward -= 0.91126322
+    done = mean_dist < 1.0
+    if done:
+        reward += 12.95344130
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,"fitness=-1.0000; success=False; completion=0.0000; violation_rate=1.0000; status=TRIGGER_REWRITE; reason=RewardAwareWM Score: 0.84, HardViolations: 0, SoftRisk: 57.09, AvgRisk: 0.63, RouteRisk: 0.59, Decision: REJECT (H=30)",SUCCESS,Normal,False
+20260512_171714,Ours,3,20260512_171714_task3_iter2_sample1,2,1,1.3596205843458644,True,0.9219252718458645,0.0,True,"RewardAwareWM Score: 1.00, HardViolations: 0, SoftRisk: 0.00, AvgRisk: 0.00, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task3_iter2_sample1_mappo.pt,models\policies\Ours_20260512_171714_task3_iter2_sample1_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task3_iter2_sample1_mappo_final.pt,"{""distance_temp"": 18.4598233729449, ""speed_weight"": 0.05167628081767844, ""obstacle_penalty"": 1.4292052343910502, ""success_bonus"": 13.971660773451873}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 18.45982337 - 0.05167628 * speed_load
+    if obstacle:
+        reward -= 1.42920523
+    done = mean_dist < 1.0
+    if done:
+        reward += 13.97166077
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3563; success=True; completion=0.9186; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,True
+20260512_171714,Ours,3,20260512_171714_task3_iter2_sample2,2,2,1.3563981180890343,True,0.9187028055890344,0.0,True,"RewardAwareWM Score: 1.00, HardViolations: 0, SoftRisk: 0.00, AvgRisk: 0.00, RouteRisk: 0.00, Decision: PASS (H=30)",models\policies\Ours_20260512_171714_task3_iter2_sample2_mappo.pt,models\policies\Ours_20260512_171714_task3_iter2_sample2_mappo_00000-00512.pt;models\policies\Ours_20260512_171714_task3_iter2_sample2_mappo_final.pt,"{""distance_temp"": 31.942933175259842, ""speed_weight"": 0.028832699048566585, ""obstacle_penalty"": 0.6610930566778053, ""success_bonus"": 14.0}","def custom_reward(agents, targets):
+    distances = [np.linalg.norm(agent.pos - targets[i]) for i, agent in enumerate(agents)]
+    mean_dist = float(np.mean(distances))
+    load_speed_terms = []
+    for agent in agents:
+        speed_ratio = np.linalg.norm(agent.vel) / max(agent.max_v, 1e-6)
+        load_ratio = getattr(agent, ""current_load"", 0.0) / max(agent.load_limit, 1e-6)
+        overload = max(0.0, load_ratio - 1.0)
+        load_speed_terms.append(max(0.0, speed_ratio - 0.75) ** 2 + 0.35 * load_ratio + 2.0 * overload ** 2)
+    speed_load = float(np.mean(load_speed_terms))
+    obstacle = any(np.linalg.norm(agent.pos - np.array([10.0, 10.0])) < 1.0 for agent in agents)
+    reward = -mean_dist / 31.94293318 - 0.02883270 * speed_load
+    if obstacle:
+        reward -= 0.66109306
+    done = mean_dist < 1.0
+    if done:
+        reward += 14.00000000
+    return reward, done, {
+        ""mean_dist"": mean_dist,
+        ""violation"": obstacle or any(np.linalg.norm(agent.vel) > agent.max_v + 0.05 for agent in agents),
+    }
+",local_reflection,fitness=1.3563; success=True; completion=0.9186; violation_rate=0.0000; status=SUCCESS; reason=Normal,SUCCESS,Normal,False

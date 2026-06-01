@@ -1,0 +1,264 @@
+{
+  "instruction": "临时新增库存复核任务：R0前往 S1 货架面读取低位标签，R1在 PACK 旁建立复核工作位，R2前往 S4 货架面确认重载周转箱；随后三车在中部通道完成信息合并，再由 R0 和 R1 到 S6 货架面复核高位标签，R2保持载荷安全等待。任务要求异构机器人分工协同，不穿越货架和打包台。",
+  "env_info": "同一 20x20 仓库地图，只改变货架交互点、交接点和任务顺序。演示直接复用已训练 MAPPO checkpoint，并由安全轨迹层约束可执行通道。",
+  "tasks": [
+    {
+      "id": 1,
+      "type": "ParallelPrepare",
+      "target": [
+        7.2,
+        8.6
+      ],
+      "desc": "R0扫S1低位标签，R1准备PACK工作位，R2到S4确认周转箱",
+      "depends_on": [],
+      "required_agents": [
+        0,
+        1,
+        2
+      ],
+      "agent_targets": {
+        "0": [
+          5.45,
+          5.4
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          7.45,
+          15.2
+        ]
+      },
+      "shelf": "S1,S4,PACK",
+      "interaction": "prepare",
+      "service_s": 3
+    },
+    {
+      "id": 2,
+      "type": "ScanShelf",
+      "target": [
+        5.45,
+        8.200000000000001
+      ],
+      "desc": "R0完成S1条码扫描，R1同步校验清单（航点已校正到可通行区域）",
+      "depends_on": [
+        1
+      ],
+      "required_agents": [
+        0,
+        1
+      ],
+      "agent_targets": {
+        "0": [
+          5.45,
+          5.4
+        ],
+        "1": [
+          8.75,
+          8.8
+        ],
+        "2": [
+          7.45,
+          15.2
+        ]
+      },
+      "shelf": "S1",
+      "interaction": "scan",
+      "service_s": 6,
+      "adjusted_target_from": [
+        5.45,
+        5.4
+      ]
+    },
+    {
+      "id": 3,
+      "type": "Transfer",
+      "target": [
+        8.6,
+        11.55
+      ],
+      "desc": "三车在中部通道合并盘点信息并确认通行窗口",
+      "depends_on": [
+        2
+      ],
+      "required_agents": [
+        0,
+        1,
+        2
+      ],
+      "agent_targets": {
+        "0": [
+          8.25,
+          11.55
+        ],
+        "1": [
+          8.85,
+          11.55
+        ],
+        "2": [
+          7.75,
+          11.55
+        ]
+      },
+      "shelf": "PACK",
+      "interaction": "transfer",
+      "service_s": 5
+    },
+    {
+      "id": 4,
+      "type": "ScanShelf",
+      "target": [
+        14.3,
+        15.4
+      ],
+      "desc": "R0与R1到S6货架面复核高位标签（航点已校正到可通行区域）",
+      "depends_on": [
+        3
+      ],
+      "required_agents": [
+        0,
+        1
+      ],
+      "agent_targets": {
+        "0": [
+          14.25,
+          15.4
+        ],
+        "1": [
+          14.75,
+          15.0
+        ],
+        "2": [
+          7.75,
+          11.55
+        ]
+      },
+      "shelf": "S6",
+      "interaction": "scan",
+      "service_s": 6,
+      "adjusted_target_from": [
+        14.25,
+        15.4
+      ]
+    },
+    {
+      "id": 5,
+      "type": "Deliver",
+      "target": [
+        11.6,
+        11.6
+      ],
+      "desc": "三车返回PACK前复核位提交库存状态",
+      "depends_on": [
+        4
+      ],
+      "required_agents": [
+        0,
+        1,
+        2
+      ],
+      "agent_targets": {
+        "0": [
+          10.85,
+          11.6
+        ],
+        "1": [
+          11.55,
+          11.6
+        ],
+        "2": [
+          12.15,
+          11.6
+        ]
+      },
+      "shelf": "PACK",
+      "interaction": "deliver",
+      "service_s": 4
+    }
+  ],
+  "scenario_id": "backup_inventory",
+  "scenario_name": "备用任务一：跨货架库存复核",
+  "deadline_s": 160,
+  "start_positions": [
+    [
+      2.2,
+      9.4
+    ],
+    [
+      2.2,
+      10.0
+    ],
+    [
+      2.2,
+      10.6
+    ]
+  ],
+  "dag_source": "fixed_config",
+  "run_id": "20260523_132328",
+  "reward_iterations": 1,
+  "reward_samples": 1,
+  "checkpoint_interval": 512,
+  "online_task_dag": false,
+  "online_reward_search": false,
+  "warehouse_obstacles": [
+    {
+      "name": "S1",
+      "x1": 6.1,
+      "y1": 2.0,
+      "x2": 6.9,
+      "y2": 7.4
+    },
+    {
+      "name": "S2",
+      "x1": 9.4,
+      "y1": 2.0,
+      "x2": 10.2,
+      "y2": 7.2
+    },
+    {
+      "name": "S3",
+      "x1": 12.7,
+      "y1": 2.0,
+      "x2": 13.5,
+      "y2": 7.4
+    },
+    {
+      "name": "S4",
+      "x1": 6.1,
+      "y1": 12.7,
+      "x2": 6.9,
+      "y2": 18.0
+    },
+    {
+      "name": "S5",
+      "x1": 9.4,
+      "y1": 12.8,
+      "x2": 10.2,
+      "y2": 18.0
+    },
+    {
+      "name": "S6",
+      "x1": 12.7,
+      "y1": 12.7,
+      "x2": 13.5,
+      "y2": 18.0
+    },
+    {
+      "name": "PACK",
+      "x1": 9.4,
+      "y1": 9.2,
+      "x2": 10.6,
+      "y2": 10.8
+    }
+  ],
+  "warehouse_map": {
+    "name": "flow_warehouse",
+    "map_size": 20.0,
+    "source": "warehouse_maps\\flow_warehouse.json"
+  },
+  "warehouse_map_file": "warehouse_maps/flow_warehouse.json",
+  "warehouse_map_description": "A warehouse map with six shelf blocks and one packing station, leaving wider north-south and east-west aisles for long-horizon cooperative routing.",
+  "warehouse_obstacle_note": "S1=[(6.1,2.0),(6.9,7.4)]; S2=[(9.4,2.0),(10.2,7.2)]; S3=[(12.7,2.0),(13.5,7.4)]; S4=[(6.1,12.7),(6.9,18.0)]; S5=[(9.4,12.8),(10.2,18.0)]; S6=[(12.7,12.7),(13.5,18.0)]; PACK=[(9.4,9.2),(10.6,10.8)]",
+  "reward_search_note": "Eureka-style outer loop: sample reward candidates, train policy, keep best by fitness; Ours adds pretrained world-model physical verification. Use --online-task-dag to generate the semantic DAG with LLM."
+}

@@ -18,6 +18,6 @@
 示例运行：
 
 ```powershell
-python communication/socket_bridge.py --task-file results_flow_warehouse/run_config.json
+python communication/socket_bridge.py --task-file results/results_flow_warehouse/run_config.json
 python communication/socket_bridge.py --probe
 ```

@@ -3625,7 +3625,7 @@ def build_html(data_script_name=None, inline_data_script=None, page_mode="full",
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--results", default="results")
+    parser.add_argument("--results", default="results/default")
     parser.add_argument("--out", default="dashboard.html")
     parser.add_argument("--demo-only", action="store_true", help="build a lightweight live demo dashboard without old training history data")
     parser.add_argument("--page-mode", choices=["full", "demo", "experiment"], default="full")

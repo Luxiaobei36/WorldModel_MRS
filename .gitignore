@@ -13,9 +13,8 @@ Thumbs.db
 .env
 .env.*
 
-# Generated training artifacts and experiment runs
+# Generated training artifacts
 models/
-results_*/
 
 # Generated dashboard exports
 dashboard_experiments.html

@@ -1,0 +1,225 @@
+{
+  "instruction": "从起点出发，先去 A 区(3,3)领取空载容器，再到 B 区(16,4)检查低位货架；随后必须穿过多排货架通道前往 C 区(16,16)装载货物，再到 D 区(4,17)完成北侧复核；之后前往 E 区(18,8)进行异常巡检，最后返回 F 区(2,18)提交状态报告。全程需要保持多机器人协同、避开货架和打包台并按顺序完成。",
+  "env_info": "地图 20x20，存在多排仓储货架矩形障碍：S1=[(6.0,2.0),(7.2,8.4)]，S2=[(9.3,2.0),(10.7,7.5)]，S3=[(12.8,2.0),(14.0,8.4)]，S4=[(6.0,11.6),(7.2,18.0)]，S5=[(9.3,12.5),(10.7,18.0)]，S6=[(12.8,11.6),(14.0,18.0)]，PACK=[(9.0,9.0),(11.0,11.0)]。机器人需要保持至少 0.6m 安全裕度并沿货架通道绕行；当相邻目标的直线路径穿过货架或打包台时，需要加入绕行航点。",
+  "tasks": [
+    {
+      "id": 1,
+      "type": "Navigate",
+      "target": [
+        3.0,
+        3.0
+      ],
+      "desc": "从起点去A区领取空载容器",
+      "depends_on": []
+    },
+    {
+      "id": 2,
+      "type": "Navigate",
+      "target": [
+        8.4,
+        4.0
+      ],
+      "desc": "绕开S1货架前往B区通道",
+      "depends_on": [
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "type": "Navigate",
+      "target": [
+        16.0,
+        4.0
+      ],
+      "desc": "到B区检查低位货架",
+      "depends_on": [
+        2
+      ]
+    },
+    {
+      "id": 4,
+      "type": "Navigate",
+      "target": [
+        16.0,
+        9.0
+      ],
+      "desc": "沿东侧通道向南前往C区",
+      "depends_on": [
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "type": "Navigate",
+      "target": [
+        16.0,
+        16.0
+      ],
+      "desc": "到C区装载货物",
+      "depends_on": [
+        4
+      ]
+    },
+    {
+      "id": 6,
+      "type": "Navigate",
+      "target": [
+        11.0,
+        16.0
+      ],
+      "desc": "绕开S6货架向西前往D区（航点已校正到可通行区域）",
+      "depends_on": [
+        5
+      ],
+      "adjusted_target_from": [
+        10.2,
+        16.0
+      ]
+    },
+    {
+      "id": 7,
+      "type": "Navigate",
+      "target": [
+        4.0,
+        17.0
+      ],
+      "desc": "到D区完成北侧复核",
+      "depends_on": [
+        6
+      ]
+    },
+    {
+      "id": 8,
+      "type": "Navigate",
+      "target": [
+        8.0,
+        11.5
+      ],
+      "desc": "绕开打包台和S4货架前往E区",
+      "depends_on": [
+        7
+      ]
+    },
+    {
+      "id": 9,
+      "type": "Navigate",
+      "target": [
+        18.0,
+        8.0
+      ],
+      "desc": "到E区进行异常巡检",
+      "depends_on": [
+        8
+      ]
+    },
+    {
+      "id": 10,
+      "type": "Navigate",
+      "target": [
+        12.0,
+        8.0
+      ],
+      "desc": "向南绕开S3货架前往F区",
+      "depends_on": [
+        9
+      ]
+    },
+    {
+      "id": 11,
+      "type": "Navigate",
+      "target": [
+        7.8,
+        9.0
+      ],
+      "desc": "绕行仓储通道安全航点（向南绕开S3货架前往F区 -> 到F区提交状态报告）",
+      "depends_on": [
+        10
+      ],
+      "dag_expand_note": "inserted to keep warehouse path clear"
+    },
+    {
+      "id": 12,
+      "type": "Navigate",
+      "target": [
+        2.0,
+        18.0
+      ],
+      "desc": "到F区提交状态报告",
+      "depends_on": [
+        11
+      ]
+    }
+  ],
+  "dag_source": "llm_deepseek",
+  "llm_dag_raw_count": 11,
+  "dag_expanded": true,
+  "llm_dag_expanded_count": 12,
+  "dag_capped": false,
+  "dag_max_nodes": 12,
+  "run_id": "20260515_174102",
+  "reward_iterations": 2,
+  "reward_samples": 2,
+  "checkpoint_interval": 768,
+  "online_task_dag": true,
+  "online_reward_search": true,
+  "warehouse_obstacles": [
+    {
+      "name": "S1",
+      "x1": 6.1,
+      "y1": 2.0,
+      "x2": 6.9,
+      "y2": 7.4
+    },
+    {
+      "name": "S2",
+      "x1": 9.4,
+      "y1": 2.0,
+      "x2": 10.2,
+      "y2": 7.2
+    },
+    {
+      "name": "S3",
+      "x1": 12.7,
+      "y1": 2.0,
+      "x2": 13.5,
+      "y2": 7.4
+    },
+    {
+      "name": "S4",
+      "x1": 6.1,
+      "y1": 12.7,
+      "x2": 6.9,
+      "y2": 18.0
+    },
+    {
+      "name": "S5",
+      "x1": 9.4,
+      "y1": 12.8,
+      "x2": 10.2,
+      "y2": 18.0
+    },
+    {
+      "name": "S6",
+      "x1": 12.7,
+      "y1": 12.7,
+      "x2": 13.5,
+      "y2": 18.0
+    },
+    {
+      "name": "PACK",
+      "x1": 9.4,
+      "y1": 9.2,
+      "x2": 10.6,
+      "y2": 10.8
+    }
+  ],
+  "warehouse_map": {
+    "name": "flow_warehouse",
+    "map_size": 20.0,
+    "source": "warehouse_maps\\flow_warehouse.json"
+  },
+  "warehouse_map_file": "warehouse_maps\\flow_warehouse.json",
+  "warehouse_map_description": "A warehouse map with six shelf blocks and one packing station, leaving wider north-south and east-west aisles for long-horizon cooperative routing.",
+  "warehouse_obstacle_note": "S1=[(6.1,2.0),(6.9,7.4)]; S2=[(9.4,2.0),(10.2,7.2)]; S3=[(12.7,2.0),(13.5,7.4)]; S4=[(6.1,12.7),(6.9,18.0)]; S5=[(9.4,12.8),(10.2,18.0)]; S6=[(12.7,12.7),(13.5,18.0)]; PACK=[(9.4,9.2),(10.6,10.8)]",
+  "reward_search_note": "Eureka-style outer loop: sample reward candidates, train policy, keep best by fitness; Ours adds pretrained world-model physical verification. Use --online-task-dag to generate the semantic DAG with LLM."
+}

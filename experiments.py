@@ -767,7 +767,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--steps", type=int, default=30000)
     parser.add_argument("--algorithm", choices=["mappo", "ppo"], default="mappo")
-    parser.add_argument("--out", default="results")
+    parser.add_argument("--out", default="results/default")
     parser.add_argument("--instruction", help="natural-language task instruction")
     parser.add_argument("--env-info", help="environment description")
     parser.add_argument("--tasks-json", help="JSON array of task nodes")
